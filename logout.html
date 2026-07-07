@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#1500ff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Déconnexion — Kaay Jayma</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+
+:root{
+    --blue:#1500ff;--blue-light:#eeeeff;--soft:#f5f5ff;--border:#c9c9ff;
+    --mid:#6b7280;--white:#ffffff;--radius:20px;
+}
+
+body{
+    min-height:100vh;
+    background:var(--white);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.logout-card{
+    width:100%;
+    max-width:420px;
+    background:var(--white);
+    border:1px solid var(--blue);
+    border-radius:var(--radius);
+    padding:40px 32px 32px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(21,0,255,.10);
+}
+
+.logout-icon{
+    width:74px;height:74px;
+    border-radius:50%;
+    background:var(--blue-light);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 20px;
+    position:relative;
+}
+.logout-icon i{font-size:30px;color:var(--blue);}
+
+/* état "confirmation" */
+#confirmState h2{font-size:19px;color:var(--blue);margin-bottom:8px;font-weight:700;}
+#confirmState p{font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:26px;}
+
+.logout-user{
+    display:flex;align-items:center;gap:12px;
+    background:var(--soft);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:12px 14px;
+    margin-bottom:24px;
+    text-align:left;
+}
+.logout-user .avatar{
+    width:38px;height:38px;border-radius:10px;
+    background:var(--blue);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;flex-shrink:0;
+}
+.logout-user .info strong{display:block;font-size:13px;color:var(--blue);}
+.logout-user .info small{font-size:11px;color:var(--mid);}
+
+.btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:.2s;
+    font-family:Arial, sans-serif;
+}
+.btn-primary{background:var(--blue);color:#fff;margin-bottom:10px;}
+.btn-primary:hover{background:#1100cc;transform:translateY(-1px);}
+.btn-secondary{background:var(--soft);color:var(--blue);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--blue-light);}
+
+/* état "déconnecté" */
+#doneState{display:none;}
+#doneState .logout-icon{background:var(--blue);}
+#doneState .logout-icon i{color:#fff;}
+#doneState h2{font-size:19px;color:var(--blue);margin-bottom:8px;font-weight:700;}
+#doneState p{font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:26px;}
+.countdown{font-size:12px;color:var(--mid);margin-top:14px;}
+.countdown span{color:var(--blue);font-weight:700;}
+
+.footer-brand{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:26px;font-size:11px;color:var(--mid);
+}
+.footer-brand i{color:var(--blue);}
+
+@media(max-width:480px){
+    .logout-card{padding:32px 22px 26px;border-radius:22px 22px 0 0;box-shadow:none;}
+    body{padding:0;align-items:flex-end;}
+}
+
+/* dark mode (facultatif, cohérent avec le dashboard) */
+body.dark-mode{background:#0f1117;}
+body.dark-mode .logout-card{background:#111827;border-color:#1500ff;}
+body.dark-mode .logout-icon{background:#1a1d2e;}
+body.dark-mode .logout-user{background:#1a1d2e;border-color:#1500ff;}
+body.dark-mode .btn-secondary{background:#1a1d2e;border-color:#1500ff;color:#fff;}
+body.dark-mode #confirmState p,
+body.dark-mode #doneState p,
+body.dark-mode .logout-user .info small,
+body.dark-mode .countdown,
+body.dark-mode .footer-brand{color:#aaaaaa;}
+</style>
+</head>
+<body>
+
+<div class="logout-card">
+
+    <div id="confirmState">
+        <div class="logout-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+        <h2>Se déconnecter ?</h2>
+        <p>Vous devrez vous reconnecter pour accéder à votre dashboard.</p>
+
+        <div class="logout-user">
+            <div class="avatar"><i class="fa-solid fa-user"></i></div>
+            <div class="info">
+                <strong>Agent Commercial</strong>
+                <small>Connecté à Kaay Jayma</small>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="doLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Se déconnecter
+        </button>
+        <button class="btn btn-secondary" onclick="goBack()">
+            <i class="fa-solid fa-arrow-left"></i> Annuler
+        </button>
+    </div>
+
+    <div id="doneState">
+        <div class="logout-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h2>Vous êtes déconnecté</h2>
+        <p>Merci d'avoir utilisé Kaay Jayma. À très bientôt !</p>
+
+        <button class="btn btn-primary" onclick="goToLogin()">
+            <i class="fa-solid fa-right-to-bracket"></i> Se reconnecter
+        </button>
+
+        <div class="countdown">Redirection automatique dans <span id="counter">5</span>s</div>
+    </div>
+
+    <div class="footer-brand">
+        <i class="fa-solid fa-shop"></i> Kaay Jayma · Gestion des commandes
+    </div>
+</div>
+
+<script>
+function goBack(){
+    // Retour au dashboard si l'utilisateur annule
+    if (document.referrer) {
+        window.history.back();
+    } else {
+        window.location.href = 'dashboard.html';
+    }
+}
+
+function doLogout(){
+    // Ici : appel API / suppression de session / token, etc.
+    // localStorage.removeItem('session_token');
+
+    document.getElementById('confirmState').style.display = 'none';
+    document.getElementById('doneState').style.display = 'block';
+
+    let seconds = 5;
+    const counterEl = document.getElementById('counter');
+    const interval = setInterval(() => {
+        seconds--;
+        counterEl.textContent = seconds;
+        if (seconds <= 0) {
+            clearInterval(interval);
+            goToLogin();
+        }
+    }, 1000);
+}
+
+function goToLogin(){
+    window.location.href = 'login.html';
+}
+
+// Reprise du thème sombre déjà choisi dans le dashboard
+(function(){
+    const saved = localStorage.getItem('emcie_theme') || 'light';
+    if(saved === 'dark'){
+        document.body.classList.add('dark-mode');
+    } else if(saved === 'auto'){
+        if(window.matchMedia('(prefers-color-scheme: dark)').matches){
+            document.body.classList.add('dark-mode');
+        }
+    }
+})();
+</script>
+
+</body>
+</html>

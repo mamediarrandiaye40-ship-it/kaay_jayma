@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1500ff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facture KJ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family: Arial, sans-serif;}
+body{display:flex;min-height:100vh;background:#ffffff;}
+
+.sidebar{width:250px;background:#ffffff;border-right:1px solid #1500ff;padding:20px;position:fixed;height:100%;}
+.sidebar img{width:140px;margin-bottom:30px;}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;color:#1500ff;text-decoration:none;transition:0.2s;}
+.sidebar a:hover{background:#eeeeff;transform:translateX(3px);}
+.sidebar a.active{background:#1500ff;color:white;}
+.sidebar i{width:20px;text-align:center;}
+.desktop-only{display:block;}
+.sidebar-header{text-align:center;margin-bottom:20px;}
+.sidebar-header h3{margin:0;color:#1500ff;}
+.sidebar-header p{font-size:12px;color:#1500ff;}
+.menu-section{font-size:11px;color:#1500ff;margin:15px 0 5px;padding-left:10px;}
+.sidebar-footer{margin-top:auto;padding-top:20px;}
+.user-info{display:flex;align-items:center;gap:10px;background:#eeeeff;padding:10px;border-radius:10px;}
+.user-info i{color:#1500ff;}
+.version{text-align:center;font-size:11px;color:#1500ff;margin-top:10px;}
+@media(max-width:768px){.desktop-only{display:none !important;}}
+
+.navbar{position:fixed;left:250px;right:0;height:60px;background:#ffffff;border-bottom:1px solid #1500ff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+.navbar h2{color:#1500ff;}
+
+.main{margin-left:250px;margin-top:60px;padding:20px;width:100%;background:#ffffff;}
+
+.navbar-logo{display:none;height:40px;}
+.add-btn{display:none !important;}
+
+@media(max-width:768px){
+    .navbar-title{display:none;}
+    .navbar-logo{display:block;}
+    .navbar{justify-content:space-between;}
+}
+
+@media(max-width:768px){
+    body{flex-direction:column;}
+    .sidebar{position:fixed;bottom:0;left:0;width:100%;height:75px;display:flex;justify-content:space-around;align-items:center;padding:0 10px;z-index:1000;background:#ffffff;border-top:1px solid #1500ff;border-right:none;border-top-left-radius:15px;border-top-right-radius:15px;}
+    .sidebar img{display:none;}
+    .sidebar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1500ff;text-decoration:none;font-size:11px;gap:4px;transition:0.2s;}
+    .sidebar a i{font-size:18px;}
+    .sidebar a span{display:none;}
+    .add-btn{display:flex !important;background:#ffffff;color:#1500ff;width:55px;height:55px;border-radius:50%;align-items:center;justify-content:center;margin-top:-25px;border:4px solid #1500ff;}
+    .add-btn i{font-size:20px;}
+    .sidebar a.active{color:white;transform:translateY(-3px);background:#1500ff;}
+    .sidebar a.active i{color:white;}
+    .sidebar a.active::after{content:"";width:6px;height:6px;background:white;border-radius:50%;margin-top:4px;}
+    .navbar{left:0;}
+    .main{margin-left:0;margin-top:60px;margin-bottom:90px;}
+}
+
+body.dark-mode { background: #0f1117 !important; }
+body.dark-mode .sidebar { background: #111827; border-color:#1500ff; }
+body.dark-mode .sidebar img, body.dark-mode .navbar-logo { filter: brightness(0) invert(1); }
+body.dark-mode .navbar { background: #111827; border-color: #1500ff; }
+body.dark-mode .navbar-title { color: #ffffff; }
+body.dark-mode .main { background: #0f1117; }
+body.dark-mode .pro-table { background: #111827; }
+body.dark-mode .table-title { color: #ffffff; }
+body.dark-mode #mainTable thead { background: #0f1117; }
+body.dark-mode #mainTable th { color: #aaaaaa; border-color: #1500ff; }
+body.dark-mode #mainTable td { color: #ffffff; border-color: #1500ff; }
+body.dark-mode #mainTable tbody tr:hover { background: #1a1d2e; }
+body.dark-mode .client-avatar { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .prod-tag { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .dots-btn { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .dots-menu { background: #111827; border-color: #1500ff; }
+body.dark-mode .dots-item { color: #ffffff; }
+body.dark-mode .dots-item:hover { background: #1a1d2e; }
+body.dark-mode .f-btn { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .f-drop-menu { background: #111827; border-color: #1500ff; }
+body.dark-mode .f-drop-menu div { color: #ffffff; }
+body.dark-mode .f-drop-menu div:hover { background: #1a1d2e; }
+body.dark-mode .filters-bar { border-color: #1500ff; }
+body.dark-mode .mob-card { background: #111827; border-color: #1500ff; }
+body.dark-mode .mob-card-name { color: #ffffff; }
+body.dark-mode .mob-card-meta { color: #aaaaaa; }
+body.dark-mode .mob-avatar { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .mprod-pill { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .stat-card { background: #111827; border-color: #1500ff; }
+body.dark-mode .stat-card .stat-label { color: #aaaaaa; }
+body.dark-mode .edit-sheet { background: #111827; }
+body.dark-mode .edit-header { border-color: #1500ff; }
+body.dark-mode .edit-title { color: #ffffff; }
+body.dark-mode .edit-section-label { color: #ffffff; }
+body.dark-mode .edit-divider { background: #1500ff; }
+body.dark-mode .edit-field label { color: #aaaaaa; }
+body.dark-mode .edit-field input, body.dark-mode .edit-field select { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .edit-product-row { background: #1a1d2e; border-color: #1500ff; }
+body.dark-mode .edit-cancel-btn { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <img src="kaayjayma-logo.png" alt="Logo Kaay Jayma">
+
+    <div class="sidebar-header desktop-only">
+        <h3>Kaay Jayma</h3>
+        <p>Gestion des commandes</p>
+    </div>
+
+    <div class="menu-section desktop-only">MENU</div>
+
+    <a href="dashboard.html">
+        <i class="fa-solid fa-house"></i><span>Dashboard</span>
+    </a>
+    <a href="historique.html">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>Historiques</span>
+    </a>
+    <a href="#" class="add-btn" onclick="openModal(event)">
+        <i class="fa-solid fa-plus"></i><span>Commandes</span>
+    </a>
+
+    <a href="stock.html" class="desktop-only">
+    <i class="fa-solid fa-boxes-stacked"></i><span>Stock</span>
+</a>
+<a href="facture.html" class="desktop-only active">
+    <i class="fa-solid fa-file-invoice"></i><span>Facture</span>
+</a>
+    <a href="stats.html">
+        <i class="fa-solid fa-chart-line"></i><span>Stats</span>
+    </a>
+    <a href="parametres.html" class="mobile-params-btn">
+        <i class="fa-solid fa-gear"></i><span>Paramètres</span>
+    </a>
+
+    <div class="sidebar-footer desktop-only">
+        <div class="user-info">
+            <i class="fa-solid fa-user"></i>
+            <div><strong>Agent Commercial</strong><small>Connecté</small></div>
+        </div>
+        <div class="version">Version 1.0</div>
+    </div>
+</div>
+
+<style>
+@media(min-width: 769px) {
+    .mobile-params-btn { display: none !important; }
+    .sidebar .add-btn { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; text-decoration: none; transition: 0.2s; margin: 4px 0; background: #1500ff; color: white !important; }
+    .sidebar .add-btn i { width: 20px; text-align: center; color: white; font-size: 16px; }
+    .sidebar .add-btn span { color: white; font-weight: 600; }
+    .sidebar .add-btn:hover { background: #1100cc; transform: translateX(3px); }
+}
+@media(max-width: 768px) {
+    .sidebar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; display: flex; flex-direction: row; justify-content: space-around; align-items: center; padding: 0 8px; z-index: 1000; background: #ffffff; border-top: 1px solid #1500ff; border-top-left-radius: 18px; border-top-right-radius: 18px; }
+    .sidebar img { display: none; }
+    .sidebar .desktop-only, .sidebar .menu-section, .sidebar-footer, .sidebar-header { display: none !important; }
+    .sidebar a[href="clients"], .sidebar a[href="stock.html"], .sidebar a[href="facture.html"] { display: none !important; }
+    .sidebar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #1500ff; text-decoration: none; font-size: 10px; font-weight: 500; transition: 0.2s; padding: 6px 0; border-radius: 12px; }
+    .sidebar a i { font-size: 20px; }
+    .sidebar a span { display: block; font-size: 10px; }
+    .sidebar a.active { color: #1500ff; transform: translateY(-2px); background: transparent; }
+    .mobile-params-btn { display: flex !important; }
+    .sidebar .add-btn { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; background: #1500ff; display: flex !important; flex-direction: column; align-items: center; justify-content: center; margin-top: -22px; border: 4px solid #ffffff; box-shadow:0 0 0 2px #1500ff; gap: 0; padding: 0; transition: transform 0.2s; }
+    .sidebar .add-btn i { font-size: 22px; color: white; width: auto; }
+    .sidebar .add-btn span { display: none; }
+    .sidebar .add-btn:hover, .sidebar .add-btn:active { transform: translateY(-24px) scale(1.08); }
+}
+</style>
+
+<style>
+:root{
+    --blue:#1500ff;--blue-light:#eeeeff;--blue-mid:#1500ff;--red:#1500ff;--red-light:#eeeeff;
+    --dark:#1500ff;--mid:#6b7280;--soft:#f5f5ff;--border:#c9c9ff;--white:#FFFFFF;
+    --radius:14px;--radius-sm:10px;--shadow:0 20px 60px rgba(21,0,255,.18);
+}
+.modal{display:none;position:fixed;inset:0;background:rgba(21,0,255,0.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);justify-content:center;align-items:center;z-index:2000;padding:16px;animation:fadeOverlay .25s ease;}
+@keyframes fadeOverlay{from{opacity:0}to{opacity:1}}
+.modal-content{background:var(--white);width:100%;max-width:680px;border-radius:22px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow);animation:slideUp .3s cubic-bezier(.32,1,.56,1);font-family:'DM Sans',sans-serif;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.modal-content::-webkit-scrollbar{width:5px}
+.modal-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:22px 28px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);z-index:10;border-radius:22px 22px 0 0;}
+.modal-header h2{font-size:20px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:10px;}
+.modal-header h2 span{font-size:11px;font-weight:600;background:var(--blue-light);color:var(--blue);padding:4px 10px;border-radius:20px;letter-spacing:.3px;font-family:'DM Sans',sans-serif;}
+.close{width:36px;height:36px;border-radius:10px;background:var(--soft);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mid);font-size:16px;transition:.2s;}
+.close:hover{background:var(--red-light);color:var(--red)}
+.modal-body{padding:24px 28px 28px;display:flex;flex-direction:column;gap:24px;}
+.section-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;}
+.section-title i{font-size:13px;color:var(--blue);}
+.section-line{height:1px;background:var(--border);margin:0 -28px;}
+.client-toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.client-option input{display:none}
+.card-option{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--soft);cursor:pointer;transition:.2s;}
+.card-option .co-icon{width:38px;height:38px;border-radius:10px;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--blue);flex-shrink:0;transition:.2s;}
+.card-option .co-text span{display:block;font-size:13px;font-weight:600;color:var(--dark);}
+.card-option .co-text small{font-size:11px;color:var(--mid);}
+.card-option:hover{border-color:var(--blue-mid)}
+.client-option input:checked + .card-option{border-color:var(--blue);background:var(--blue-light);}
+.client-option input:checked + .card-option .co-icon{background:var(--blue);color:#fff;}
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.input-grid.full{grid-template-columns:1fr}
+.field-wrap{display:flex;flex-direction:column;gap:5px}
+.field-wrap label{font-size:11px;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;}
+.field-wrap input, .field-wrap select{padding:10px 13px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--soft);font-size:13px;color:var(--dark);font-family:'DM Sans',sans-serif;transition:.2s;outline:none;width:100%;}
+.field-wrap input:focus, .field-wrap select:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(21,0,255,.1);}
+.input-icon-wrap{position:relative;}
+.input-icon-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mid);font-size:14px;pointer-events:none;}
+.input-icon-wrap input{padding-left:35px}
+.product-row{display:grid;grid-template-columns:2fr 1fr 1fr 40px;gap:10px;padding:14px;background:var(--soft);border-radius:var(--radius-sm);border:1.5px solid var(--border);align-items:end;transition:.2s;}
+.product-row:hover{border-color:var(--blue-mid);background:var(--white)}
+.product-row .field label{font-size:10px;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block;}
+.product-row select, .product-row input[type="number"]{width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);font-size:13px;color:var(--dark);font-family:'DM Sans',sans-serif;outline:none;transition:.2s;}
+.product-row select:focus, .product-row input[type="number"]:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,0,255,.1);}
+.remove{width:40px;height:40px;border-radius:8px;background:var(--red-light);border:1.5px solid transparent;color:var(--red);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.remove:hover{background:var(--red);color:white}
+.add-line-btn{width:100%;padding:12px;border:1.5px dashed var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--mid);font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;}
+.add-line-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.submit-btn{width:100%;padding:16px;border:none;border-radius:var(--radius);background:var(--red);color:white;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;}
+.submit-btn:hover{background:#1100cc;transform:translateY(-1px)}
+.submit-btn:active{transform:translateY(0)}
+.invoice-total-box{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--blue-light);border-radius:var(--radius-sm);border:1.5px solid var(--blue);}
+.invoice-total-box span:first-child{font-size:12px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.5px;}
+.invoice-total-box span:last-child{font-size:22px;font-weight:700;color:var(--blue);}
+
+@media(max-width:768px){
+    .modal{padding:0;align-items:flex-end}
+    .modal-content{border-radius:22px 22px 0 0;max-height:95vh;}
+    .modal-header{padding:18px 20px 14px}
+    .modal-body{padding:18px 20px 24px}
+    .client-toggle{grid-template-columns:1fr 1fr}
+    .card-option{padding:12px}
+    .card-option .co-icon{width:32px;height:32px;font-size:14px}
+    .card-option .co-text span{font-size:12px}
+    .card-option .co-text small{display:none}
+    .input-grid{grid-template-columns:1fr}
+    .product-row{grid-template-columns:1fr;gap:8px}
+    .remove{width:100%;height:38px;border-radius:8px}
+    .form-grid{grid-template-columns:1fr}
+}
+</style>
+
+<div id="orderModal" class="modal">
+<div class="modal-content" style="max-width:520px">
+    <div class="modal-header">
+        <h2>
+            <i class="fa-solid fa-file-invoice" style="color:var(--blue);font-size:18px"></i>
+            Nouvelle facture
+        </h2>
+        <button class="close" onclick="closeModal()" title="Fermer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <form id="orderForm" onsubmit="submitInvoice(event)">
+    <div class="modal-body">
+
+        <div class="section-title"><i class="fa-solid fa-user"></i> Client</div>
+        <div class="input-grid">
+            <div class="field-wrap">
+                <label>Prénom</label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="prenom" id="invPrenom" placeholder="ex: Moussa" required>
+                </div>
+            </div>
+            <div class="field-wrap">
+                <label>Nom</label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="nom" id="invNom" placeholder="ex: Diop" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-grid full" style="margin-top:12px">
+            <div class="field-wrap">
+                <label>Téléphone</label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-phone"></i>
+                    <input type="tel" name="telephone" id="invTelephone" placeholder="ex: 77 123 45 67" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-line"></div>
+
+        <div>
+            <div class="section-title"><i class="fa-solid fa-box"></i> Articles</div>
+            <div id="productRows" style="display:flex;flex-direction:column;gap:10px"></div>
+            <button type="button" class="add-line-btn" onclick="addProductRow()" style="margin-top:10px">
+                <i class="fa-solid fa-plus"></i> Ajouter un article
+            </button>
+        </div>
+
+        <div class="section-line"></div>
+
+        <div>
+            <div class="section-title"><i class="fa-solid fa-money-bill-wave"></i> Paiement</div>
+            <div class="field-wrap">
+                <label>Mode de paiement</label>
+                <select name="mode_paiement" id="invModePaiement" required>
+                    <option value="">Choisir...</option>
+                    <option>Espèce</option>
+                    <option>Wave</option>
+                    <option>Orange Money</option>
+                    <option>Virement / Versement</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="invoice-total-box">
+            <span>Total facture</span>
+            <span id="invoiceTotalPreview">0 FCFA</span>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            <i class="fa-solid fa-check-circle"></i> Générer la facture
+        </button>
+
+    </div>
+    </form>
+</div>
+</div>
+
+<div id="confirmModal" class="modal">
+<div class="modal-content" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding:32px 28px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+            <i class="fa-solid fa-circle-check" style="font-size:28px;color:var(--blue)"></i>
+        </div>
+        <h2 style="font-size:17px;color:var(--dark);margin-bottom:8px">Facture générée</h2>
+        <p style="font-size:13px;color:var(--mid);margin-bottom:22px">Souhaitez-vous envoyer la facture au client maintenant ?</p>
+
+        <button type="button" class="submit-btn" onclick="sendWhatsapp()" style="background:#25D366">
+            <i class="fa-brands fa-whatsapp"></i> Envoyer via WhatsApp
+        </button>
+        <button type="button" class="submit-btn" onclick="closeConfirmModal()" style="background:#6b7280;margin-top:10px">
+            <i class="fa-regular fa-clock"></i> Plus tard
+        </button>
+    </div>
+</div>
+</div>
+
+<script>
+const CATALOGUE = [
+    { nom: 'iPhone 15 Pro Max 512Go', prix: 950000 },
+    { nom: 'iPhone 15 Pro 256Go', prix: 780000 },
+    { nom: 'iPhone 15 128Go', prix: 620000 },
+    { nom: 'iPhone 14 Pro 128Go', prix: 560000 },
+    { nom: 'iPhone 14', prix: 430000 },
+    { nom: 'iPhone 13', prix: 340000 },
+    { nom: 'iPhone SE', prix: 210000 }
+];
+let productRowId = 0;
+
+function addProductRow() {
+    productRowId++;
+    const id = 'prow-' + productRowId;
+    const wrap = document.createElement('div');
+    wrap.className = 'product-row';
+    wrap.id = id;
+    wrap.innerHTML = `
+        <div class="field">
+            <label>Article</label>
+            <select onchange="updateInvoiceTotal()">
+                <option value="">Choisir...</option>
+                ${CATALOGUE.map(p => `<option value="${p.prix}">${p.nom}</option>`).join('')}
+            </select>
+        </div>
+        <div class="field">
+            <label>Quantité</label>
+            <input type="number" min="1" value="1" oninput="updateInvoiceTotal()">
+        </div>
+        <div class="field">
+            <label>Prix unitaire</label>
+            <input type="number" min="0" step="1000" placeholder="0" oninput="updateInvoiceTotal()">
+        </div>
+        <button type="button" class="remove" onclick="removeProductRow('${id}')" title="Retirer"><i class="fa-solid fa-trash"></i></button>
+    `;
+    document.getElementById('productRows').appendChild(wrap);
+
+    const select = wrap.querySelector('select');
+    const priceInput = wrap.querySelector('input[type="number"][step]');
+    select.addEventListener('change', () => {
+        if (select.value) priceInput.value = select.value;
+        updateInvoiceTotal();
+    });
+    updateInvoiceTotal();
+}
+
+function removeProductRow(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+    updateInvoiceTotal();
+}
+
+function updateInvoiceTotal() {
+    let total = 0;
+    document.querySelectorAll('#productRows .product-row').forEach(row => {
+        const qte = parseFloat(row.querySelectorAll('input[type="number"]')[0]?.value) || 0;
+        const prix = parseFloat(row.querySelectorAll('input[type="number"]')[1]?.value) || 0;
+        total += qte * prix;
+    });
+    document.getElementById('invoiceTotalPreview').textContent = total.toLocaleString('fr-FR') + ' FCFA';
+    return total;
+}
+
+function toggleLivraison(){}
+
+function openModal(e) {
+    if (e) e.preventDefault();
+    document.getElementById('orderForm').reset();
+    document.getElementById('productRows').innerHTML = '';
+    addProductRow();
+    document.getElementById('orderModal').style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('orderModal').style.display = 'none';
+}
+
+function submitInvoice(e) {
+    e.preventDefault();
+    const prenom = document.getElementById('invPrenom').value.trim();
+    const nom = document.getElementById('invNom').value.trim();
+    const modePaiement = document.getElementById('invModePaiement').value;
+    const total = updateInvoiceTotal();
+
+    const lignes = [];
+    document.querySelectorAll('#productRows .product-row').forEach(row => {
+        const select = row.querySelector('select');
+        const nomProduit = select.options[select.selectedIndex]?.text || 'Article';
+        const qte = parseFloat(row.querySelectorAll('input[type="number"]')[0]?.value) || 1;
+        const prix = parseFloat(row.querySelectorAll('input[type="number"]')[1]?.value) || 0;
+        if (nomProduit && nomProduit !== 'Choisir...') lignes.push({ nom: nomProduit, qte, prix });
+    });
+
+    if (lignes.length === 0) { alert("Ajoutez au moins un article à la facture."); return; }
+
+    const now = new Date();
+    const num = 'FAC' + String(facturesData.length + 1).padStart(3, '0');
+    const nouvelleFacture = {
+        id: facturesData.length + 1,
+        num,
+        date: now.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }),
+        client: `${prenom} ${nom}`,
+        zone: '—',
+        lignes,
+        total,
+        modePaiement,
+        statut: 'En attente'
+    };
+    facturesData.unshift(nouvelleFacture);
+    renderDesktopTable();
+    renderMobileList();
+    closeModal();
+    lastCreatedInvoiceId = nouvelleFacture.id;
+    document.getElementById('confirmModal').style.display = 'flex';
+}
+
+function closeConfirmModal() {
+    document.getElementById('confirmModal').style.display = 'none';
+}
+
+function sendWhatsapp() {
+    const f = facturesData.find(x => x.id === lastCreatedInvoiceId);
+    if (f) { f.statut = 'Payée'; renderDesktopTable(); renderMobileList(); }
+    alert('Simulation : ouverture de WhatsApp pour envoyer la facture.');
+    closeConfirmModal();
+}
+
+window.onclick = function(event) {
+    const orderModal = document.getElementById('orderModal');
+    const confirmModal = document.getElementById('confirmModal');
+    if (event.target === orderModal) orderModal.style.display = 'none';
+    if (event.target === confirmModal) confirmModal.style.display = 'none';
+};
+</script>
+
+<div class="navbar">
+    <h2 class="navbar-title">
+        Facture <span>Agent Commercial</span>
+    </h2>
+    <img src="kaayjayma-logo.png" alt="Logo EMCIE" class="navbar-logo">
+
+    <div class="navbar-right">
+        <button class="nav-icon-btn" onclick="toggleNotifications()" title="Notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notif-dot" id="notifDot"></span>
+        </button>
+
+        <div class="notif-overlay" id="notifOverlay" onclick="closeNotifOutside(event)">
+            <div class="notif-panel">
+                <div class="notif-header">
+                    <div class="notif-title">
+                        <i class="fa-solid fa-bell"></i> Notifications
+                        <span class="notif-count" id="notifCount">3</span>
+                    </div>
+                    <div class="notif-header-actions">
+                        <button class="notif-mark-all" onclick="markAllRead()">Tout lire</button>
+                        <button class="notif-close-btn" onclick="closeNotifications()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div class="notif-list" id="notifList">
+                    <div class="notif-item unread" onclick="markRead(this)">
+                        <div class="notif-icon-wrap"><i class="fa-solid fa-file-invoice"></i></div>
+                        <div class="notif-body">
+                            <div class="notif-text">Facture FAC003 envoyée à Diatou Gueye</div>
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> Il y a 14 min</div>
+                        </div>
+                        <span class="notif-unread-dot"></span>
+                    </div>
+                    <div class="notif-item unread" onclick="markRead(this)">
+                        <div class="notif-icon-wrap"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="notif-body">
+                            <div class="notif-text">Facture FAC001 marquée payée</div>
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> Il y a 2 h</div>
+                        </div>
+                        <span class="notif-unread-dot"></span>
+                    </div>
+                    <div class="notif-item unread" onclick="markRead(this)">
+                        <div class="notif-icon-wrap"><i class="fa-solid fa-user-plus"></i></div>
+                        <div class="notif-body">
+                            <div class="notif-text">Nouveau client ajouté : Épicerie Ndiaye</div>
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> Hier, 16h20</div>
+                        </div>
+                        <span class="notif-unread-dot"></span>
+                    </div>
+                </div>
+
+                <div class="notif-footer">
+                    <button class="notif-see-all"><i class="fa-solid fa-list"></i> Voir toutes les activités</button>
+                </div>
+            </div>
+        </div>
+
+        <a href="parametres.html" class="nav-icon-btn desktop-only" title="Paramètres"><i class="fa-solid fa-gear"></i></a>
+        <div class="nav-sep desktop-only"></div>
+
+        <div class="user-pill">
+            <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+            <span class="user-role">Agent Commercial</span>
+        </div>
+
+        <a href="logout.html" class="nav-icon-btn logout-btn desktop-only" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></a>
+        <a href="logout.html" class="nav-icon-btn logout-btn mobile-only" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></a>
+    </div>
+</div>
+
+<style>
+.notif-overlay { display: none; position: fixed; inset: 0; z-index: 5000; background: transparent; }
+.notif-overlay.open { display: block; }
+.notif-panel { position: fixed; top: 68px; right: 20px; width: 360px; max-height: 520px; background: #ffffff; border-radius: 20px; box-shadow: 0 16px 50px rgba(21,0,255,.15); border: 1px solid #1500ff; display: flex; flex-direction: column; overflow: hidden; animation: notifDrop .25s cubic-bezier(.32,1,.56,1); z-index: 5001; }
+@keyframes notifDrop { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.notif-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 14px; border-bottom: 1px solid #eeeeff; flex-shrink: 0; }
+.notif-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #1500ff; }
+.notif-title i { color: #1500ff; font-size: 15px; }
+.notif-count { background: #1500ff; color: white; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+.notif-header-actions { display: flex; align-items: center; gap: 8px; }
+.notif-mark-all { background: #eeeeff; border: none; color: #1500ff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: .2s; }
+.notif-mark-all:hover { background: #1500ff; color: white; }
+.notif-close-btn { background: #eeeeff; border: none; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #1500ff; cursor: pointer; transition: .2s; }
+.notif-close-btn:hover { background: #1500ff; color: #fff; }
+.notif-list { flex: 1; overflow-y: auto; padding: 8px 0; scrollbar-width: thin; scrollbar-color: #c9c9ff transparent; }
+.notif-list::-webkit-scrollbar { width: 4px; }
+.notif-list::-webkit-scrollbar-thumb { background: #c9c9ff; border-radius: 4px; }
+.notif-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 18px; cursor: pointer; transition: .15s; position: relative; border-bottom: 1px solid #f5f5ff; }
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: #f5f5ff; }
+.notif-item.unread { background: #eeeeff; }
+.notif-item.unread:hover { background: #e0e0ff; }
+.notif-icon-wrap { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; background:#eeeeff; color:#1500ff; }
+.notif-body { flex: 1; min-width: 0; }
+.notif-text { font-size: 13px; color: #1500ff; line-height: 1.45; margin-bottom: 5px; }
+.notif-time { font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 4px; }
+.notif-time i { font-size: 10px; }
+.notif-unread-dot { width: 8px; height: 8px; background: #1500ff; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.notif-footer { padding: 12px 18px; border-top: 1px solid #eeeeff; flex-shrink: 0; }
+.notif-see-all { width: 100%; padding: 10px; background: #eeeeff; border: none; border-radius: 10px; color: #1500ff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: .2s; }
+.notif-see-all:hover { background: #1500ff; color: white; }
+@media(max-width: 768px) { .notif-panel { top: auto; bottom: 80px; right: 12px; left: 12px; width: auto; max-height: 70vh; border-radius: 20px; } }
+
+.navbar { position: fixed; left: 250px; right: 0; height: 62px; background: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #1500ff; z-index: 100; }
+.navbar-title { font-size: 15px; font-weight: 600; color: #1500ff; display: flex; align-items: center; gap: 8px; }
+.navbar-title span { font-size: 13px; font-weight: 500; background: #eeeeff; color: #1500ff; padding: 3px 10px; border-radius: 20px; }
+.navbar-logo { display: none; height: 36px; }
+.navbar-right { display: flex; align-items: center; gap: 4px; }
+.nav-icon-btn { width: 36px; height: 36px; border-radius: 10px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1500ff; font-size: 16px; text-decoration: none; transition: .2s; position: relative; }
+.nav-icon-btn:hover { background: #eeeeff; }
+.notif-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; background: #1500ff; border-radius: 50%; border: 1.5px solid #fff; }
+.logout-btn:hover { background: #eeeeff; }
+.nav-sep { width: 1px; height: 24px; background: #1500ff; margin: 0 6px; }
+.user-pill { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 30px; border: 1px solid #1500ff; background: #ffffff; cursor: default; }
+.user-avatar { width: 28px; height: 28px; border-radius: 50%; background: #1500ff; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; }
+.user-role { font-size: 13px; font-weight: 500; color: #1500ff; white-space: nowrap; }
+.desktop-only { display: flex; }
+.mobile-only { display: none; }
+@media(max-width: 768px) {
+    .navbar { left: 0; padding: 0 16px; }
+    .navbar-title { display: none; }
+    .navbar-logo { display: block; }
+    .desktop-only { display: none !important; }
+    .mobile-only { display: flex; }
+    .user-role { font-size: 12px; }
+}
+</style>
+
+<script>
+function toggleNotifications() { document.getElementById('notifOverlay').classList.toggle('open'); }
+function closeNotifications() { document.getElementById('notifOverlay').classList.remove('open'); }
+function closeNotifOutside(e) { if (e.target === e.currentTarget) closeNotifications(); }
+function markRead(item) {
+    item.classList.remove('unread');
+    const dot = item.querySelector('.notif-unread-dot');
+    if (dot) dot.remove();
+    updateNotifCount();
+}
+function markAllRead() {
+    document.querySelectorAll('.notif-item.unread').forEach(item => {
+        item.classList.remove('unread');
+        const dot = item.querySelector('.notif-unread-dot');
+        if (dot) dot.remove();
+    });
+    updateNotifCount();
+}
+function updateNotifCount() {
+    const unread = document.querySelectorAll('.notif-item.unread').length;
+    const countEl = document.getElementById('notifCount');
+    const dotEl = document.getElementById('notifDot');
+    countEl.textContent = unread;
+    countEl.style.display = unread > 0 ? 'inline-flex' : 'none';
+    dotEl.style.display = unread > 0 ? 'block' : 'none';
+}
+updateNotifCount();
+</script>
+
+<div class="main">
+
+<div class="stats-row" id="statsRow"></div>
+
+<style>
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card { background: #ffffff; border: 1px solid #1500ff; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.stat-card .stat-icon { width: 34px; height: 34px; border-radius: 10px; background: #eeeeff; color: #1500ff; display: flex; align-items: center; justify-content: center; font-size: 14px; margin-bottom: 4px; }
+.stat-card .stat-value { font-size: 22px; font-weight: 700; color: #1500ff; }
+.stat-card .stat-label { font-size: 12px; color: #6b7280; font-weight: 500; }
+@media(max-width: 900px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+@media(max-width: 480px) { .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; } .stat-card { padding: 12px 14px; } .stat-card .stat-value { font-size: 18px; } }
+</style>
+
+<div class="pro-table">
+
+<div class="table-header">
+    <div class="table-title">
+        <i class="fa-solid fa-file-invoice" style="font-size:18px;color:#1500ff"></i>
+        <span>Factures</span>
+    </div>
+    <button class="table-btn-add" onclick="openModal(event)"><i class="fa-solid fa-plus"></i> Nouvelle facture</button>
+</div>
+
+<div class="filters-bar">
+    <div class="filters-left desktop-filters">
+        <button class="f-btn active" onclick="setFilter('all',this)">Toutes</button>
+
+        <div class="f-dropdown">
+            <button class="f-btn" onclick="toggleDrop('dropStatut')">Statut <i class="fa-solid fa-chevron-down"></i></button>
+            <div class="f-drop-menu" id="dropStatut">
+                <div onclick="setFilter('statut:Payée',this)">Payée</div>
+                <div onclick="setFilter('statut:En attente',this)">En attente</div>
+                <div onclick="setFilter('statut:Annulée',this)">Annulée</div>
+            </div>
+        </div>
+
+        <div class="f-dropdown">
+            <button class="f-btn" onclick="toggleDrop('dropDate')">Date <i class="fa-solid fa-chevron-down"></i></button>
+            <div class="f-drop-menu" id="dropDate">
+                <div onclick="setFilter('date:aujourd_hui',this)">Aujourd'hui</div>
+                <div onclick="setFilter('date:semaine',this)">Semaine</div>
+                <div onclick="setFilter('date:mois',this)">Ce mois</div>
+            </div>
+        </div>
+
+        <div class="f-dropdown">
+            <button class="f-btn" onclick="toggleDrop('dropPaiement')">Paiement <i class="fa-solid fa-chevron-down"></i></button>
+            <div class="f-drop-menu" id="dropPaiement">
+                <div onclick="setFilter('paiement:Espèce',this)">Espèce</div>
+                <div onclick="setFilter('paiement:Wave',this)">Wave</div>
+                <div onclick="setFilter('paiement:Orange Money',this)">Orange Money</div>
+                <div onclick="setFilter('paiement:Virement / Versement',this)">Virement</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-filters-bar">
+        <button class="mf-pill active" onclick="setFilter('all',this); setMobilePill(this)">Toutes</button>
+        <button class="mf-pill" onclick="setFilter('statut:Payée',this); setMobilePill(this)">Payées</button>
+        <button class="mf-pill" onclick="setFilter('statut:En attente',this); setMobilePill(this)">En attente</button>
+    </div>
+</div>
+
+<style>
+.desktop-filters { display: flex; }
+.mobile-filters-bar { display: none; }
+@media(max-width: 768px) {
+    .desktop-filters { display: none !important; }
+    .mobile-filters-bar { display: flex; align-items: center; gap: 8px; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0 4px; }
+    .mobile-filters-bar::-webkit-scrollbar { display: none; }
+    .filters-bar { padding: 8px 0; overflow: visible; }
+    .mf-pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; padding: 8px 14px; border-radius: 20px; border: 1px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 13px; cursor: pointer; transition: 0.2s; }
+    .mf-pill.active, .mf-pill:hover { background: #1500ff; color: white; }
+}
+
+.pagination-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 4px 4px; gap: 10px; flex-wrap: wrap; }
+.pagination-info { font-size: 12px; color: #6b7280; font-weight: 500; white-space: nowrap; }
+.pagination-info strong { color: #1500ff; }
+.pagination-controls { display: flex; align-items: center; gap: 4px; }
+.pag-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; text-decoration: none; }
+.pag-btn:hover:not(:disabled) { background: #1500ff; color: white; }
+.pag-btn:disabled { opacity: 0.35; cursor: default; }
+.pag-btn.active { background: #1500ff; color: white; }
+.pag-arrow { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+.pag-arrow:hover:not(:disabled) { background: #1500ff; color: white; }
+.pag-arrow:disabled { opacity: 0.35; cursor: default; }
+@media(max-width: 768px) { .pagination-bar { padding: 12px 0 4px; } .pag-btn { width: 32px; height: 32px; font-size: 12px; } .pag-arrow { width: 32px; height: 32px; font-size: 13px; } .pagination-info { font-size: 11px; } }
+
+.pro-table { margin-top: 0; background: white; padding: 20px; border-radius: 20px; border: 1px solid #1500ff; }
+.table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.table-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #1500ff; }
+.table-btn-add { background: #1500ff; border: none; color: white; padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 6px; transition: 0.2s; white-space: nowrap; }
+.table-btn-add:hover { background: #1100cc; }
+.filters-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid #eeeeff; border-bottom: 1px solid #eeeeff; margin-bottom: 16px; }
+.filters-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.f-btn { background: #ffffff; border: 1px solid #1500ff; color: #1500ff; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 5px; transition: 0.2s; white-space: nowrap; }
+.f-btn:hover, .f-btn.active { background: #1500ff; color: white; }
+.f-btn i { font-size: 10px; }
+.f-dropdown { position: relative; }
+.f-drop-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: white; border: 1px solid #1500ff; border-radius: 12px; box-shadow: 0 8px 24px rgba(21,0,255,.15); min-width: 180px; z-index: 1000; overflow: visible; padding: 6px 0; }
+.f-drop-menu.show { display: block; }
+.f-drop-menu div { padding: 9px 14px; font-size: 13px; color: #1500ff; cursor: pointer; transition: 0.15s; }
+.f-drop-menu div:hover { background: #eeeeff; }
+.desktop-table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead { background: #f5f5ff; }
+th { padding: 11px 12px; font-size: 11px; font-weight: 600; color: #1500ff; text-align: left; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.4px; }
+td { padding: 13px 12px; border-bottom: 1px solid #eeeeff; font-size: 13px; color: #1500ff; vertical-align: middle; }
+tbody tr:hover { background: #f5f5ff; }
+.client-cell { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.client-avatar { width: 30px; height: 30px; background: #eeeeff; color: #1500ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.prod-tag { display: block; font-size: 11px; color: #1500ff; background: #eeeeff; border-radius: 5px; padding: 2px 6px; margin-bottom: 2px; white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; background:#eeeeff; color:#1500ff; }
+.badge.paid { background: #e3ffe9; color: #0a8a2c; }
+.badge.pending { background: #fff6dd; color: #b8860b; }
+.badge.cancelled { background: #ffe3e3; color: #c0392b; }
+.menu-cell { position: relative; }
+.dots-btn { background: #ffffff; border: 1px solid #1500ff; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #1500ff; font-size: 14px; transition: 0.2s; }
+.dots-btn:hover { background: #eeeeff; }
+.dots-menu { display: none; position: fixed; background: white; border: 1px solid #1500ff; border-radius: 12px; box-shadow: 0 10px 30px rgba(21,0,255,.15); min-width: 190px; z-index: 9999; padding: 6px 0; }
+.dots-menu.show { display: block; }
+.dots-item { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 13px; color: #1500ff; cursor: pointer; transition: 0.15s; }
+.dots-item:hover { background: #eeeeff; }
+.dots-item i { width: 16px; font-size: 13px; color: #1500ff; }
+.dots-item.danger { color: #c0392b; }
+.dots-item.danger:hover { background: #ffe3e3; }
+.mob-list { display: flex; flex-direction: column; gap: 10px; }
+.mob-card { background: white; border: 1px solid #1500ff; border-radius: 16px; padding: 14px; cursor: pointer; transition: .2s; position: relative; }
+.mob-card:active { transform: scale(0.985); }
+.mob-card-main { display: flex; align-items: flex-start; gap: 10px; }
+.mob-avatar { width: 38px; height: 38px; border-radius: 10px; background: #eeeeff; color: #1500ff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+.mob-card-info { flex: 1; min-width: 0; }
+.mob-card-name { font-size: 13px; font-weight: 600; color: #1500ff; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mob-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 11px; color: #6b7280; }
+.mob-card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.mbadge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; white-space: nowrap; background:#eeeeff; color:#1500ff; }
+.mbadge.paid { background: #e3ffe9; color: #0a8a2c; }
+.mbadge.pending { background: #fff6dd; color: #b8860b; }
+.mbadge.cancelled { background: #ffe3e3; color: #c0392b; }
+.mob-card-amount { font-size: 14px; font-weight: 700; color: #1500ff; margin-top: 2px; }
+
+.receipt-overlay { display: none; position: fixed; inset: 0; background: rgba(21,0,255,0.35); backdrop-filter: blur(5px); z-index: 8888; align-items: flex-end; justify-content: center; }
+.receipt-overlay.open { display: flex; }
+.receipt-sheet { background: #ffffff; width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 0 0 40px; max-height: 92vh; overflow-y: auto; animation: receiptUp .32s cubic-bezier(.32,1,.56,1); font-family: 'Courier New', monospace; }
+@keyframes receiptUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.receipt-handle { width: 40px; height: 4px; background: #1500ff; border-radius: 2px; margin: 14px auto 0; }
+.receipt-top { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 12px; border-bottom: 1px solid #eeeeff; }
+.receipt-logo { display: flex; align-items: center; gap: 10px; }
+.receipt-logo img { height: 32px; object-fit: contain; }
+.receipt-company { font-size: 13px; font-weight: 700; color: #1500ff; font-family: Arial, sans-serif; letter-spacing: .3px; }
+.receipt-tagline { font-size: 10px; color: #6b7280; font-family: Arial, sans-serif; }
+.receipt-close { width: 32px; height: 32px; border-radius: 8px; background: #eeeeff; border: none; color: #1500ff; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.receipt-close:hover { background: #1500ff; color:#fff; }
+.receipt-status-bar { display: flex; align-items: center; gap: 8px; padding: 12px 20px; background: #f5f5ff; border-bottom: 1px solid #eeeeff; }
+.rs-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; font-family: Arial, sans-serif; background:#eeeeff; color:#1500ff; }
+.rs-ref { margin-left: auto; font-size: 12px; font-weight: 700; color: #1500ff; letter-spacing: 1px; }
+.receipt-dashes { border-top: 2px dashed #1500ff; margin: 14px 20px; }
+.receipt-section-label { font-size: 10px; font-weight: 700; color: #1500ff; text-transform: uppercase; letter-spacing: 1px; padding: 0 20px 8px; font-family: Arial, sans-serif; }
+.receipt-row { display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+.receipt-avatar { width: 42px; height: 42px; border-radius: 12px; background: #eeeeff; color: #1500ff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; font-family: Arial, sans-serif; flex-shrink: 0; }
+.receipt-client-name { font-size: 15px; font-weight: 700; color: #1500ff; font-family: Arial, sans-serif; }
+.receipt-client-zone { font-size: 11px; color: #6b7280; margin-top: 3px; font-family: Arial, sans-serif; }
+.receipt-client-zone i { color: #1500ff; font-size: 10px; margin-right: 3px; }
+.receipt-table { width: calc(100% - 40px); margin: 0 20px; border-collapse: collapse; font-size: 12px; }
+.receipt-table thead tr { border-bottom: 1px solid #1500ff; }
+.receipt-table th { text-align: left; padding: 6px 0; font-size: 10px; font-weight: 700; color: #1500ff; text-transform: uppercase; letter-spacing: .5px; font-family: Arial, sans-serif; }
+.receipt-table th:last-child, .receipt-table td:last-child { text-align: right; }
+.receipt-table td { padding: 8px 0; color: #1500ff; border-bottom: 1px dotted #eeeeff; font-family: 'Courier New', monospace; }
+.receipt-table tr:last-child td { border-bottom: none; }
+.receipt-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+.receipt-meta-item { display: flex; flex-direction: column; gap: 3px; }
+.rmi-label { font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: .5px; font-family: Arial, sans-serif; }
+.rmi-val { font-size: 13px; font-weight: 600; color: #1500ff; font-family: Arial, sans-serif; }
+.receipt-total-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 20px 0; }
+.receipt-total-row span:first-child { font-size: 12px; font-weight: 700; color: #1500ff; text-transform: uppercase; letter-spacing: .5px; font-family: Arial, sans-serif; }
+.receipt-total-row span:last-child { font-size: 18px; font-weight: 700; color: #1500ff; font-family: Arial, sans-serif; }
+.receipt-actions { display: flex; align-items: center; gap: 8px; padding: 0 20px; flex-wrap: wrap; }
+.ract-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 10px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: .2s; font-family: Arial, sans-serif; }
+.ract-btn:hover { opacity: .85; }
+.ract-btn.send { background: #1500ff; color: white; }
+.ract-btn.blue { background: #eeeeff; color: #1500ff; }
+.ract-btn.red { background: #ffe3e3; color: #c0392b; margin-left: auto; }
+.receipt-footer { padding: 20px 20px 0; text-align: center; }
+.receipt-barcode { height: 36px; background: repeating-linear-gradient(90deg, #1500ff 0px, #1500ff 2px, #ffffff 2px, #ffffff 4px); border-radius: 3px; margin-bottom: 10px; opacity: .5; }
+.receipt-footer-text { font-size: 11px; color: #6b7280; font-family: 'Courier New', monospace; letter-spacing: .5px; }
+
+@media(max-width: 768px) { .desktop-table { display: none !important; } .mobile-table { display: block; } }
+@media(min-width: 769px) { .mobile-table { display: none; } .desktop-table { display: block; } }
+</style>
+
+<div class="desktop-table">
+<table id="mainTable">
+    <thead>
+        <tr>
+            <th>N° Facture</th><th>Date</th><th>Client</th><th>Article(s)</th>
+            <th>Montant</th><th>Paiement</th><th>Statut</th><th></th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+<div class="pagination-bar" id="paginationDesktop">
+    <div class="pagination-info" id="paginationInfoDesktop">—</div>
+    <div class="pagination-controls" id="paginationControlsDesktop"></div>
+</div>
+</div>
+
+<div class="mobile-table">
+    <div class="mob-list" id="mobList"></div>
+    <div class="pagination-bar" id="paginationMobile" style="margin-top:14px">
+        <div class="pagination-info" id="paginationInfoMobile">—</div>
+        <div class="pagination-controls" id="paginationControlsMobile"></div>
+    </div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+const facturesData = [
+    { id: 1, num: 'FAC001', date: '20 Juin 2026', client: 'Amadou Sow', zone: 'Pikine, Castor',
+      lignes: [{ nom: 'iPhone 15 Pro 256Go', qte: 1, prix: 780000 }], total: 780000, modePaiement: 'Wave', statut: 'Payée' },
+    { id: 2, num: 'FAC002', date: '21 Juin 2026', client: 'Awa Ka', zone: 'Médina, Dakar',
+      lignes: [{ nom: 'iPhone 14', qte: 1, prix: 430000 }, { nom: 'iPhone SE', qte: 1, prix: 210000 }], total: 640000, modePaiement: 'Espèce', statut: 'En attente' },
+    { id: 3, num: 'FAC003', date: '22 Juin 2026', client: 'Diatou Gueye', zone: 'Liberté 6, Dakar',
+      lignes: [{ nom: 'iPhone 15 Pro Max 512Go', qte: 1, prix: 950000 }], total: 950000, modePaiement: 'Orange Money', statut: 'Payée' },
+    { id: 4, num: 'FAC004', date: '23 Juin 2026', client: 'Diarra Ndiaye', zone: 'Pikine, Castor',
+      lignes: [{ nom: 'iPhone 13', qte: 1, prix: 340000 }], total: 340000, modePaiement: 'Virement / Versement', statut: 'Annulée' },
+    { id: 5, num: 'FAC005', date: '24 Juin 2026', client: 'Fatou Sarr', zone: 'Médina, Dakar',
+      lignes: [{ nom: 'iPhone 14 Pro 128Go', qte: 1, prix: 560000 }], total: 560000, modePaiement: 'Wave', statut: 'En attente' }
+];
+
+let lastCreatedInvoiceId = null;
+const PAGE_SIZE = 5;
+let currentPageDesktop = 1;
+let currentPageMobile = 1;
+let activeFilter = 'all';
+
+function statutClass(statut) {
+    if (statut === 'Payée') return 'paid';
+    if (statut === 'Annulée') return 'cancelled';
+    return 'pending';
+}
+
+function fmtFcfa(n) { return n.toLocaleString('fr-FR') + ' FCFA'; }
+
+function renderStats() {
+    const total = facturesData.length;
+    const montantTotal = facturesData.reduce((a, f) => a + f.total, 0);
+    const enAttente = facturesData.filter(f => f.statut === 'En attente').length;
+    const payees = facturesData.filter(f => f.statut === 'Payée').length;
+
+    document.getElementById('statsRow').innerHTML = `
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-file-invoice"></i></div>
+            <div class="stat-value">${total}</div>
+            <div class="stat-label">Factures au total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+            <div class="stat-value">${fmtFcfa(montantTotal)}</div>
+            <div class="stat-label">Montant total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-regular fa-clock"></i></div>
+            <div class="stat-value">${enAttente}</div>
+            <div class="stat-label">En attente</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-value">${payees}</div>
+            <div class="stat-label">Payées</div>
+        </div>
+    `;
+}
+
+function applyActiveFilter(list) {
+    if (activeFilter === 'all') return list;
+    const [type, value] = activeFilter.split(':');
+    if (type === 'statut') return list.filter(f => f.statut === value);
+    if (type === 'paiement') return list.filter(f => f.modePaiement === value);
+    if (type === 'date') return list; // demo data only spans a few days
+    return list;
+}
+
+function renderDesktopTable() {
+    renderStats();
+    const tbody = document.querySelector('#mainTable tbody');
+    tbody.innerHTML = '';
+    const list = applyActiveFilter(facturesData);
+
+    list.forEach(f => {
+        const prods = f.lignes.map(l => `<span class="prod-tag">${l.nom} x${l.qte}</span>`).join('');
+        const initiale = (f.client || 'C')[0].toUpperCase();
+
+        tbody.innerHTML += `
+        <tr>
+            <td><strong>${f.num}</strong></td>
+            <td>${f.date.split(' ').slice(0,2).join(' ')}</td>
+            <td><div class="client-cell"><div class="client-avatar">${initiale}</div>${f.client}</div></td>
+            <td>${prods}</td>
+            <td><strong>${fmtFcfa(f.total)}</strong></td>
+            <td><span class="badge">${f.modePaiement}</span></td>
+            <td><span class="badge ${statutClass(f.statut)}">${f.statut}</span></td>
+            <td class="menu-cell">
+                <button class="dots-btn" onclick="toggleMenu(this)"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <div class="dots-menu">
+                    <div class="dots-item" onclick="openReceipt(${f.id})"><i class="fa-solid fa-eye"></i> Voir la facture</div>
+                    <div class="dots-item" onclick="markPaid(${f.id})"><i class="fa-solid fa-circle-check"></i> Marquer payée</div>
+                    <div class="dots-item danger" onclick="deleteInvoice(${f.id})"><i class="fa-solid fa-trash"></i> Supprimer</div>
+                </div>
+            </td>
+        </tr>`;
+    });
+    applyPaginationDesktop(list.length);
+}
+
+function renderMobileList() {
+    const mobList = document.getElementById('mobList');
+    mobList.innerHTML = '';
+    const list = applyActiveFilter(facturesData);
+
+    list.forEach(f => {
+        const initiale = (f.client || 'C')[0].toUpperCase();
+        const prods = f.lignes.slice(0,2).map(l => `<span class="prod-tag">${l.nom} x${l.qte}</span>`).join('');
+        const more = f.lignes.length > 2 ? `<span class="prod-tag">+${f.lignes.length-2}</span>` : '';
+
+        mobList.innerHTML += `
+        <div class="mob-card" onclick="openReceipt(${f.id})">
+            <div class="mob-card-main">
+                <div class="mob-avatar">${initiale}</div>
+                <div class="mob-card-info">
+                    <div class="mob-card-name">${f.client}</div>
+                    <div class="mob-card-meta">
+                        <span>#${f.num}</span><span>·</span><span>${f.date.split(' ').slice(0,2).join(' ')}</span>
+                    </div>
+                    <div class="mob-card-amount">${fmtFcfa(f.total)}</div>
+                </div>
+                <div class="mob-card-right">
+                    <span class="mbadge ${statutClass(f.statut)}">${f.statut}</span>
+                    <span class="mbadge">${f.modePaiement}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="receipt-overlay" id="receipt-${f.id}" onclick="closeReceiptOutside(event,${f.id})">
+        <div class="receipt-sheet">
+            <div class="receipt-handle"></div>
+            <div class="receipt-top">
+                <div class="receipt-logo">
+                    <img src="logo.png" alt="Boutique" onerror="this.style.display='none'">
+                    <div>
+                        <div class="receipt-company">iStore Dakar</div>
+                        <div class="receipt-tagline">Vente de smartphones</div>
+                    </div>
+                </div>
+                <button class="receipt-close" onclick="closeReceipt(${f.id})"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="receipt-status-bar">
+                <span class="rs-badge">${f.statut}</span>
+                <span class="rs-badge">${f.modePaiement}</span>
+                <span class="rs-ref">#${f.num}</span>
+            </div>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-section-label">Client</div>
+            <div class="receipt-row">
+                <div class="receipt-avatar">${initiale}</div>
+                <div>
+                    <div class="receipt-client-name">${f.client}</div>
+                    <div class="receipt-client-zone"><i class="fa-solid fa-location-dot"></i> ${f.zone}</div>
+                </div>
+            </div>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-section-label">Articles</div>
+            <table class="receipt-table">
+                <thead><tr><th>Article</th><th>Qté</th><th>Montant</th></tr></thead>
+                <tbody>${f.lignes.map(l => `<tr><td>${l.nom}</td><td>${l.qte}</td><td>${fmtFcfa(l.qte * l.prix)}</td></tr>`).join('')}</tbody>
+            </table>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-total-row"><span>Total</span><span>${fmtFcfa(f.total)}</span></div>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-meta-grid">
+                <div class="receipt-meta-item"><span class="rmi-label">Date facture</span><span class="rmi-val">${f.date}</span></div>
+                <div class="receipt-meta-item"><span class="rmi-label">Mode de paiement</span><span class="rmi-val">${f.modePaiement}</span></div>
+            </div>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-actions">
+                ${f.statut !== 'Payée' ? `<button class="ract-btn send" onclick="markPaidFromReceipt(this, ${f.id})"><i class="fa-solid fa-circle-check"></i> Marquer payée</button>` : `<button class="ract-btn blue" onclick="alert('Simulation : ouverture de WhatsApp.')"><i class="fa-brands fa-whatsapp"></i> Renvoyer</button>`}
+                <button class="ract-btn red" onclick="deleteInvoice(${f.id})"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="receipt-footer">
+                <div class="receipt-barcode"></div>
+                <div class="receipt-footer-text">Merci pour votre confiance · iStore v1.0</div>
+            </div>
+        </div>
+        </div>`;
+    });
+    applyPaginationMobile(list.length);
+}
+
+function getAllDesktopRows() { return Array.from(document.querySelectorAll('#mainTable tbody tr')); }
+function getAllMobileCards() { return Array.from(document.querySelectorAll('#mobList .mob-card')); }
+
+function applyPaginationDesktop(total) {
+    const rows = getAllDesktopRows();
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPageDesktop > totalPages) currentPageDesktop = totalPages;
+    const start = (currentPageDesktop - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    rows.forEach((r, i) => { r.style.display = (i >= start && i < end) ? '' : 'none'; });
+    const from = total === 0 ? 0 : start + 1;
+    const to = Math.min(end, total);
+    document.getElementById('paginationInfoDesktop').innerHTML = `<strong>${from}–${to}</strong> sur <strong>${total}</strong> facture${total > 1 ? 's' : ''}`;
+    renderPaginationControls('paginationControlsDesktop', currentPageDesktop, totalPages, (p) => { currentPageDesktop = p; renderDesktopTable(); });
+}
+
+function applyPaginationMobile(total) {
+    const cards = getAllMobileCards();
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPageMobile > totalPages) currentPageMobile = totalPages;
+    const start = (currentPageMobile - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    cards.forEach((c, i) => { c.style.display = (i >= start && i < end) ? '' : 'none'; });
+    const from = total === 0 ? 0 : start + 1;
+    const to = Math.min(end, total);
+    document.getElementById('paginationInfoMobile').innerHTML = `<strong>${from}–${to}</strong> sur <strong>${total}</strong>`;
+    renderPaginationControls('paginationControlsMobile', currentPageMobile, totalPages, (p) => { currentPageMobile = p; renderMobileList(); });
+}
+
+function renderPaginationControls(containerId, current, total, onClick) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const prev = document.createElement('button');
+    prev.className = 'pag-arrow';
+    prev.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
+    prev.disabled = current <= 1;
+    prev.onclick = () => { if (current > 1) onClick(current - 1); };
+    container.appendChild(prev);
+
+    const pages = getPagesToShow(current, total);
+    pages.forEach(p => {
+        if (p === '...') {
+            const dots = document.createElement('span');
+            dots.style.cssText = 'padding:0 4px;color:#1500ff;font-size:13px;display:flex;align-items:center';
+            dots.textContent = '…';
+            container.appendChild(dots);
+        } else {
+            const btn = document.createElement('button');
+            btn.className = 'pag-btn' + (p === current ? ' active' : '');
+            btn.textContent = p;
+            btn.onclick = () => onClick(p);
+            container.appendChild(btn);
+        }
+    });
+
+    const next = document.createElement('button');
+    next.className = 'pag-arrow';
+    next.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+    next.disabled = current >= total;
+    next.onclick = () => { if (current < total) onClick(current + 1); };
+    container.appendChild(next);
+}
+
+function getPagesToShow(current, total) {
+    if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+    const pages = [];
+    if (current <= 4) { for (let i = 1; i <= 5; i++) pages.push(i); pages.push('...'); pages.push(total); }
+    else if (current >= total - 3) { pages.push(1); pages.push('...'); for (let i = total - 4; i <= total; i++) pages.push(i); }
+    else { pages.push(1); pages.push('...'); pages.push(current - 1); pages.push(current); pages.push(current + 1); pages.push('...'); pages.push(total); }
+    return pages;
+}
+
+function toggleDrop(id) {
+    const menu = document.getElementById(id);
+    const isOpen = menu.classList.contains('show');
+    document.querySelectorAll('.f-drop-menu, .dots-menu').forEach(m => m.classList.remove('show'));
+    if (!isOpen) menu.classList.add('show');
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.f-dropdown') && !e.target.closest('.menu-cell')) {
+        document.querySelectorAll('.f-drop-menu, .dots-menu').forEach(m => m.classList.remove('show'));
+    }
+});
+
+function setMobilePill(el) {
+    document.querySelectorAll('.mf-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function setFilter(value, el) {
+    document.querySelectorAll('.f-drop-menu').forEach(m => m.classList.remove('show'));
+    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+    if (el && el.closest('.f-btn')) el.closest('.f-btn').classList.add('active');
+    if (el && el.classList.contains('f-btn')) el.classList.add('active');
+
+    activeFilter = value;
+    currentPageDesktop = 1;
+    currentPageMobile = 1;
+    renderDesktopTable();
+    renderMobileList();
+}
+
+function toggleMenu(btn) {
+    document.querySelectorAll('.dots-menu').forEach(m => { if (m !== btn.nextElementSibling) m.classList.remove('show'); });
+    const menu = btn.nextElementSibling;
+    const rect = btn.getBoundingClientRect();
+    menu.style.top = (rect.bottom + 6) + 'px';
+    menu.style.right = (window.innerWidth - rect.right) + 'px';
+    menu.classList.toggle('show');
+}
+
+function openReceipt(id) {
+    document.body.style.overflow = 'hidden';
+    const el = document.getElementById('receipt-' + id);
+    if (el) el.classList.add('open');
+}
+function closeReceipt(id) {
+    document.body.style.overflow = '';
+    const el = document.getElementById('receipt-' + id);
+    if (el) el.classList.remove('open');
+}
+function closeReceiptOutside(e, id) { if (e.target === e.currentTarget) closeReceipt(id); }
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.receipt-overlay.open').forEach(el => el.classList.remove('open'));
+        document.body.style.overflow = '';
+    }
+});
+
+function markPaid(id) {
+    const f = facturesData.find(x => x.id === id);
+    if (f) { f.statut = 'Payée'; renderDesktopTable(); renderMobileList(); }
+    document.querySelectorAll('.dots-menu').forEach(m => m.classList.remove('show'));
+}
+
+function markPaidFromReceipt(btn, id) {
+    markPaid(id);
+    closeReceipt(id);
+}
+
+function deleteInvoice(id) {
+    if (confirm('Supprimer la facture #' + (facturesData.find(f => f.id === id)?.num || id) + ' ?')) {
+        const idx = facturesData.findIndex(f => f.id === id);
+        if (idx > -1) facturesData.splice(idx, 1);
+        closeReceipt(id);
+        document.querySelectorAll('.dots-menu').forEach(m => m.classList.remove('show'));
+        renderDesktopTable();
+        renderMobileList();
+    }
+}
+
+renderDesktopTable();
+renderMobileList();
+
+(function(){
+    const saved = localStorage.getItem('emcie_theme') || 'light';
+    if(saved === 'dark'){
+        document.body.classList.add('dark-mode');
+    } else if(saved === 'auto'){
+        if(window.matchMedia('(prefers-color-scheme: dark)').matches){
+            document.body.classList.add('dark-mode');
+        }
+    }
+})();
+</script>
+</body>
+</html>

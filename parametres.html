@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1500ff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paramètres — Dashboard KJ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family: Arial, sans-serif;}
+body{display:flex;min-height:100vh;background:#ffffff;}
+
+.sidebar{width:250px;background:#ffffff;border-right:1px solid #1500ff;padding:20px;position:fixed;height:100%;}
+.sidebar img{width:140px;margin-bottom:30px;}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;color:#1500ff;text-decoration:none;transition:0.2s;}
+.sidebar a:hover{background:#eeeeff;transform:translateX(3px);}
+.sidebar a.active{background:#1500ff;color:white;}
+.sidebar i{width:20px;text-align:center;}
+.desktop-only{display:block;}
+.sidebar-header{text-align:center;margin-bottom:20px;}
+.sidebar-header h3{margin:0;color:#1500ff;}
+.sidebar-header p{font-size:12px;color:#1500ff;}
+.menu-section{font-size:11px;color:#1500ff;margin:15px 0 5px;padding-left:10px;}
+.sidebar-footer{margin-top:auto;padding-top:20px;}
+.user-info{display:flex;align-items:center;gap:10px;background:#eeeeff;padding:10px;border-radius:10px;}
+.user-info i{color:#1500ff;}
+.version{text-align:center;font-size:11px;color:#1500ff;margin-top:10px;}
+@media(max-width:768px){.desktop-only{display:none !important;}}
+
+.navbar{position:fixed;left:250px;right:0;height:60px;background:#ffffff;border-bottom:1px solid #1500ff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+.navbar h2{color:#1500ff;}
+
+.main{margin-left:250px;margin-top:60px;padding:20px;width:100%;background:#ffffff;}
+
+.navbar-logo{display:none;height:40px;}
+.add-btn{display:none !important;}
+
+@media(max-width:768px){
+    .navbar-title{display:none;}
+    .navbar-logo{display:block;}
+    .navbar{justify-content:space-between;}
+}
+
+@media(max-width:768px){
+    body{flex-direction:column;}
+    .sidebar{position:fixed;bottom:0;left:0;width:100%;height:75px;display:flex;justify-content:space-around;align-items:center;padding:0 10px;z-index:1000;background:#ffffff;border-top:1px solid #1500ff;border-right:none;border-top-left-radius:15px;border-top-right-radius:15px;}
+    .sidebar img{display:none;}
+    .sidebar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1500ff;text-decoration:none;font-size:11px;gap:4px;transition:0.2s;}
+    .sidebar a i{font-size:18px;}
+    .sidebar a span{display:none;}
+    .add-btn{display:flex !important;background:#ffffff;color:#1500ff;width:55px;height:55px;border-radius:50%;align-items:center;justify-content:center;margin-top:-25px;border:4px solid #1500ff;}
+    .add-btn i{font-size:20px;}
+    .sidebar a.active{color:white;transform:translateY(-3px);background:#1500ff;}
+    .sidebar a.active i{color:white;}
+    .sidebar a.active::after{content:"";width:6px;height:6px;background:white;border-radius:50%;margin-top:4px;}
+    .navbar{left:0;}
+    .main{margin-left:0;margin-top:60px;margin-bottom:90px;}
+}
+
+body.dark-mode { background: #0f1117 !important; }
+body.dark-mode .sidebar { background: #111827; border-color:#1500ff; }
+body.dark-mode .sidebar img, body.dark-mode .navbar-logo { filter: brightness(0) invert(1); }
+body.dark-mode .navbar { background: #111827; border-color: #1500ff; }
+body.dark-mode .navbar-title { color: #ffffff; }
+body.dark-mode .main { background: #0f1117; }
+body.dark-mode .settings-card { background: #111827; border-color: #1500ff; }
+body.dark-mode .settings-card-title { color: #ffffff; }
+body.dark-mode .settings-row { border-color: #1a1d2e; }
+body.dark-mode .settings-row-label { color: #ffffff; }
+body.dark-mode .settings-row-desc { color: #aaaaaa; }
+body.dark-mode .settings-input { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .theme-option { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .theme-option.active { background: #1500ff; color: #ffffff; }
+body.dark-mode .profile-header { background: #111827; border-color: #1500ff; }
+body.dark-mode .profile-name { color: #ffffff; }
+body.dark-mode .profile-role { color: #aaaaaa; }
+body.dark-mode .danger-zone { border-color: #1500ff; background:#111827; }
+body.dark-mode .settings-nav a { color: #ffffff; }
+body.dark-mode .settings-nav a:hover, body.dark-mode .settings-nav a.active-tab { background: #1a1d2e; }
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <img src="kaayjayma-logo.png" alt="Logo Kaay Jayma">
+
+    <div class="sidebar-header desktop-only">
+        <h3>Kaay Jayma</h3>
+        <p>Gestion des commandes</p>
+    </div>
+
+    <div class="menu-section desktop-only">MENU</div>
+
+    <a href="dashboard.html">
+        <i class="fa-solid fa-house"></i><span>Dashboard</span>
+    </a>
+    <a href="historique.html">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>Historiques</span>
+    </a>
+    <a href="#" class="add-btn" onclick="window.location.href='dashboard.html'">
+        <i class="fa-solid fa-plus"></i><span>Commandes</span>
+    </a>
+
+    <a href="stock.html" class="desktop-only">
+    <i class="fa-solid fa-boxes-stacked"></i><span>Stock</span>
+</a>
+<a href="facture.html" class="desktop-only">
+    <i class="fa-solid fa-file-invoice"></i><span>Facture</span>
+</a>
+    <a href="stats.html">
+        <i class="fa-solid fa-chart-line"></i><span>Stats</span>
+    </a>
+    <a href="parametres.html" class="active mobile-params-btn">
+        <i class="fa-solid fa-gear"></i><span>Paramètres</span>
+    </a>
+
+    <div class="sidebar-footer desktop-only">
+        <div class="user-info">
+            <i class="fa-solid fa-user"></i>
+            <div><strong>Agent Commercial</strong><small>Connecté</small></div>
+        </div>
+        <div class="version">Version 1.0</div>
+    </div>
+</div>
+
+<style>
+@media(min-width: 769px) {
+    .mobile-params-btn { display: flex !important; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; text-decoration: none; transition: 0.2s; margin: 4px 0; }
+    .sidebar .add-btn { display: none !important; }
+}
+@media(max-width: 768px) {
+    .sidebar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; display: flex; flex-direction: row; justify-content: space-around; align-items: center; padding: 0 8px; z-index: 1000; background: #ffffff; border-top: 1px solid #1500ff; border-top-left-radius: 18px; border-top-right-radius: 18px; }
+    .sidebar img { display: none; }
+    .sidebar .desktop-only, .sidebar .menu-section, .sidebar-footer, .sidebar-header { display: none !important; }
+    .sidebar a[href="clients"], .sidebar a[href="stock"], .sidebar a[href="facture"] { display: none !important; }
+    .sidebar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #1500ff; text-decoration: none; font-size: 10px; font-weight: 500; transition: 0.2s; padding: 6px 0; border-radius: 12px; }
+    .sidebar a i { font-size: 20px; }
+    .sidebar a span { display: block; font-size: 10px; }
+    .sidebar a.active { color: white; transform: translateY(-2px); background: #1500ff; }
+    .sidebar .add-btn { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; background: #1500ff; display: flex !important; flex-direction: column; align-items: center; justify-content: center; margin-top: -22px; border: 4px solid #ffffff; box-shadow:0 0 0 2px #1500ff; gap: 0; padding: 0; transition: transform 0.2s; }
+    .sidebar .add-btn i { font-size: 22px; color: white; width: auto; }
+    .sidebar .add-btn span { display: none; }
+    .sidebar .add-btn:hover, .sidebar .add-btn:active { transform: translateY(-24px) scale(1.08); }
+}
+</style>
+
+<div class="navbar">
+    <h2 class="navbar-title">
+        Paramètres <span style="font-size:13px;font-weight:500;background:#eeeeff;color:#1500ff;padding:3px 10px;border-radius:20px;">Agent Commercial</span>
+    </h2>
+    <img src="kaayjayma-logo.png" alt="Logo EMCIE" class="navbar-logo">
+
+    <div class="navbar-right" style="display:flex;align-items:center;gap:4px;">
+        <a href="dashboard.html" class="nav-icon-btn desktop-only" title="Retour au dashboard" style="width:36px;height:36px;border-radius:10px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;color:#1500ff;font-size:16px;text-decoration:none;transition:.2s;">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div class="nav-sep desktop-only" style="width:1px;height:24px;background:#1500ff;margin:0 6px;"></div>
+        <div class="user-pill" style="display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:30px;border:1px solid #1500ff;background:#ffffff;">
+            <div class="user-avatar" style="width:28px;height:28px;border-radius:50%;background:#1500ff;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;"><i class="fa-solid fa-user"></i></div>
+            <span class="user-role" style="font-size:13px;font-weight:500;color:#1500ff;white-space:nowrap;">Agent Commercial</span>
+        </div>
+    </div>
+</div>
+
+<style>
+.navbar { position: fixed; left: 250px; right: 0; height: 62px; background: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #1500ff; z-index: 100; }
+.navbar-title { font-size: 15px; font-weight: 600; color: #1500ff; display: flex; align-items: center; gap: 8px; }
+.navbar-logo { display: none; height: 36px; }
+.desktop-only { display: flex; }
+@media(max-width: 768px) {
+    .navbar { left: 0; padding: 0 16px; }
+    .navbar-title { display: none; }
+    .navbar-logo { display: block; }
+    .desktop-only { display: none !important; }
+}
+</style>
+
+<div class="main">
+
+    <div class="profile-header">
+        <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+        <div class="profile-info">
+            <div class="profile-name">Agent Commercial</div>
+            <div class="profile-role"><i class="fa-solid fa-badge-check"></i> Compte actif · Kaay Jayma</div>
+        </div>
+        <button class="profile-edit-btn" onclick="openEditProfile()"><i class="fa-solid fa-pen"></i> Modifier le profil</button>
+    </div>
+
+    <div class="settings-layout">
+
+        <div class="settings-col">
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i class="fa-solid fa-id-card"></i> Informations du compte</div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Nom complet</div>
+                        <div class="settings-row-desc">Utilisé sur vos factures et reçus</div>
+                    </div>
+                    <input type="text" class="settings-input" value="Agent Commercial">
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Téléphone</div>
+                        <div class="settings-row-desc">Numéro lié à votre compte</div>
+                    </div>
+                    <input type="tel" class="settings-input" value="77 000 00 00">
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Zone assignée</div>
+                        <div class="settings-row-desc">Zone principale de vente</div>
+                    </div>
+                    <select class="settings-input">
+                        <option>Dakar</option>
+                        <option>Pikine</option>
+                        <option>Thiès</option>
+                        <option>Médina</option>
+                    </select>
+                </div>
+
+                <button class="settings-save-btn"><i class="fa-solid fa-check"></i> Enregistrer les modifications</button>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i class="fa-solid fa-palette"></i> Apparence</div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Thème</div>
+                        <div class="settings-row-desc">Choisissez l'apparence de l'application</div>
+                    </div>
+                </div>
+
+                <div class="theme-options">
+                    <div class="theme-option" data-theme="light" onclick="setTheme('light')">
+                        <i class="fa-solid fa-sun"></i><span>Clair</span>
+                    </div>
+                    <div class="theme-option" data-theme="dark" onclick="setTheme('dark')">
+                        <i class="fa-solid fa-moon"></i><span>Sombre</span>
+                    </div>
+                    <div class="theme-option" data-theme="auto" onclick="setTheme('auto')">
+                        <i class="fa-solid fa-circle-half-stroke"></i><span>Auto</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i class="fa-solid fa-lock"></i> Sécurité</div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Mot de passe</div>
+                        <div class="settings-row-desc">Dernière modification il y a 3 mois</div>
+                    </div>
+                    <button class="settings-outline-btn" onclick="openChangePassword()">Modifier</button>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Vérification en 2 étapes</div>
+                        <div class="settings-row-desc">Sécurisez votre compte par SMS</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle2fa">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Sessions actives</div>
+                        <div class="settings-row-desc">1 appareil connecté actuellement</div>
+                    </div>
+                    <button class="settings-outline-btn">Voir</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="settings-col">
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i class="fa-solid fa-bell"></i> Notifications</div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Nouvelles commandes</div>
+                        <div class="settings-row-desc">Être notifié à chaque nouvelle commande</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Commandes validées</div>
+                        <div class="settings-row-desc">Recevoir une alerte de validation</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Alertes de stock</div>
+                        <div class="settings-row-desc">Être averti quand un modèle est bas en stock</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Notifications par email</div>
+                        <div class="settings-row-desc">Recevoir un résumé quotidien par email</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i class="fa-solid fa-sliders"></i> Préférences</div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Langue</div>
+                        <div class="settings-row-desc">Langue de l'application</div>
+                    </div>
+                    <select class="settings-input">
+                        <option>Français</option>
+                        <option>English</option>
+                        <option>Wolof</option>
+                    </select>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Devise</div>
+                        <div class="settings-row-desc">Utilisée pour les factures</div>
+                    </div>
+                    <select class="settings-input">
+                        <option>FCFA (XOF)</option>
+                        <option>Euro (EUR)</option>
+                        <option>Dollar (USD)</option>
+                    </select>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Envoi automatique WhatsApp</div>
+                        <div class="settings-row-desc">Proposer l'envoi de facture après chaque commande</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-title"><i class="fa-solid fa-circle-info"></i> À propos</div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Version de l'application</div>
+                        <div class="settings-row-desc">Kaay Jayma Dashboard</div>
+                    </div>
+                    <span class="settings-badge">v1.0.0</span>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Vider le cache</div>
+                        <div class="settings-row-desc">Libère de l'espace et actualise les données</div>
+                    </div>
+                    <button class="settings-outline-btn" onclick="clearCache()">Vider</button>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-text">
+                        <div class="settings-row-label">Support</div>
+                        <div class="settings-row-desc">Besoin d'aide ? Contactez-nous</div>
+                    </div>
+                    <button class="settings-outline-btn"><i class="fa-solid fa-headset"></i> Contacter</button>
+                </div>
+            </div>
+
+            <div class="danger-zone">
+                <div class="danger-zone-title"><i class="fa-solid fa-triangle-exclamation"></i> Zone sensible</div>
+                <div class="danger-row">
+                    <div>
+                        <div class="settings-row-label">Se déconnecter</div>
+                        <div class="settings-row-desc">Fermer la session sur cet appareil</div>
+                    </div>
+                    <a href="logout.html" class="danger-btn"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+.settings-page { max-width: 1100px; margin: 0 auto; }
+
+.profile-header { display: flex; align-items: center; gap: 18px; background: #ffffff; border: 1px solid #1500ff; border-radius: 20px; padding: 22px 24px; margin-bottom: 24px; flex-wrap: wrap; }
+.profile-avatar { width: 62px; height: 62px; border-radius: 16px; background: #1500ff; color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.profile-info { flex: 1; min-width: 160px; }
+.profile-name { font-size: 18px; font-weight: 700; color: #1500ff; }
+.profile-role { font-size: 12px; color: #6b7280; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+.profile-role i { color: #1500ff; }
+.profile-edit-btn { background: #eeeeff; border: none; color: #1500ff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: .2s; }
+.profile-edit-btn:hover { background: #1500ff; color: white; }
+
+.settings-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.settings-col { display: flex; flex-direction: column; gap: 20px; }
+
+.settings-card { background: #ffffff; border: 1px solid #1500ff; border-radius: 18px; padding: 20px; }
+.settings-card-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #1500ff; margin-bottom: 16px; }
+.settings-card-title i { font-size: 14px; }
+
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-bottom: 1px solid #eeeeff; }
+.settings-row:last-of-type { border-bottom: none; }
+.settings-row-text { flex: 1; min-width: 0; }
+.settings-row-label { font-size: 13px; font-weight: 600; color: #1500ff; }
+.settings-row-desc { font-size: 11px; color: #6b7280; margin-top: 3px; line-height: 1.4; }
+
+.settings-input { padding: 8px 12px; border-radius: 9px; border: 1.5px solid #c9c9ff; background: #f5f5ff; font-size: 13px; color: #1500ff; font-family: Arial, sans-serif; outline: none; transition: .2s; max-width: 180px; }
+.settings-input:focus { border-color: #1500ff; background: #ffffff; }
+
+.settings-outline-btn { background: #ffffff; border: 1.5px solid #1500ff; color: #1500ff; padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; transition: .2s; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.settings-outline-btn:hover { background: #1500ff; color: white; }
+
+.settings-save-btn { width: 100%; margin-top: 6px; padding: 12px; border: none; border-radius: 12px; background: #1500ff; color: white; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: .2s; }
+.settings-save-btn:hover { background: #1100cc; }
+
+.settings-badge { font-size: 11px; font-weight: 700; background: #eeeeff; color: #1500ff; padding: 5px 12px; border-radius: 20px; }
+
+.theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-option { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; border-radius: 12px; border: 1.5px solid #c9c9ff; background: #f5f5ff; color: #1500ff; cursor: pointer; transition: .2s; font-size: 12px; font-weight: 600; }
+.theme-option i { font-size: 18px; }
+.theme-option:hover { border-color: #1500ff; }
+.theme-option.active { background: #1500ff; color: white; border-color: #1500ff; }
+
+.switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .slider { position: absolute; cursor: pointer; inset: 0; background: #c9c9ff; border-radius: 30px; transition: .25s; }
+.switch .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .25s; }
+.switch input:checked + .slider { background: #1500ff; }
+.switch input:checked + .slider::before { transform: translateX(18px); }
+
+.danger-zone { border: 1.5px solid #1500ff; background: #f5f5ff; border-radius: 18px; padding: 20px; }
+.danger-zone-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #1500ff; margin-bottom: 14px; }
+.danger-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.danger-btn { background: #1500ff; color: white; text-decoration: none; padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: .2s; white-space: nowrap; }
+.danger-btn:hover { background: #1100cc; }
+
+@media(max-width: 900px) {
+    .settings-layout { grid-template-columns: 1fr; }
+}
+@media(max-width: 768px) {
+    .profile-header { padding: 18px; }
+    .settings-row { flex-wrap: wrap; }
+    .settings-input { max-width: 100%; width: 100%; }
+    .theme-options { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+
+<script>
+function setTheme(mode) {
+    localStorage.setItem('emcie_theme', mode);
+    applyTheme(mode);
+    document.querySelectorAll('.theme-option').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === mode);
+    });
+}
+
+function applyTheme(mode) {
+    document.body.classList.remove('dark-mode');
+    if (mode === 'dark') {
+        document.body.classList.add('dark-mode');
+    } else if (mode === 'auto') {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.add('dark-mode');
+        }
+    }
+}
+
+function clearCache() {
+    if (confirm('Vider le cache de l\'application ?')) {
+        alert('Cache vidé avec succès.');
+    }
+}
+
+function openEditProfile() {
+    alert('Modification du profil — à connecter.');
+}
+
+function openChangePassword() {
+    alert('Changement de mot de passe — à connecter.');
+}
+
+(function(){
+    const saved = localStorage.getItem('emcie_theme') || 'light';
+    applyTheme(saved);
+    document.querySelectorAll('.theme-option').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === saved);
+    });
+})();
+</script>
+
+</body>
+</html>

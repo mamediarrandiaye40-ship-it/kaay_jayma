@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1500ff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historique KJ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family: Arial, sans-serif;}
+body{display:flex;min-height:100vh;background:#ffffff;}
+
+.sidebar{width:250px;background:#ffffff;border-right:1px solid #1500ff;padding:20px;position:fixed;height:100%;}
+.sidebar img{width:140px;margin-bottom:30px;}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;color:#1500ff;text-decoration:none;transition:0.2s;}
+.sidebar a:hover{background:#eeeeff;transform:translateX(3px);}
+.sidebar a.active{background:#1500ff;color:white;}
+.sidebar i{width:20px;text-align:center;}
+.desktop-only{display:block;}
+.sidebar-header{text-align:center;margin-bottom:20px;}
+.sidebar-header h3{margin:0;color:#1500ff;}
+.sidebar-header p{font-size:12px;color:#1500ff;}
+.menu-section{font-size:11px;color:#1500ff;margin:15px 0 5px;padding-left:10px;}
+.sidebar-footer{margin-top:auto;padding-top:20px;}
+.user-info{display:flex;align-items:center;gap:10px;background:#eeeeff;padding:10px;border-radius:10px;}
+.user-info i{color:#1500ff;}
+.version{text-align:center;font-size:11px;color:#1500ff;margin-top:10px;}
+@media(max-width:768px){.desktop-only{display:none !important;}}
+
+.navbar{position:fixed;left:250px;right:0;height:60px;background:#ffffff;border-bottom:1px solid #1500ff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+.navbar h2{color:#1500ff;}
+
+.main{margin-left:250px;margin-top:60px;padding:20px;width:100%;background:#ffffff;}
+
+.navbar-logo{display:none;height:40px;}
+.add-btn{display:none !important;}
+
+@media(max-width:768px){
+    .navbar-title{display:none;}
+    .navbar-logo{display:block;}
+    .navbar{justify-content:space-between;}
+}
+
+@media(max-width:768px){
+    body{flex-direction:column;}
+    .sidebar{position:fixed;bottom:0;left:0;width:100%;height:75px;display:flex;justify-content:space-around;align-items:center;padding:0 10px;z-index:1000;background:#ffffff;border-top:1px solid #1500ff;border-right:none;border-top-left-radius:15px;border-top-right-radius:15px;}
+    .sidebar img{display:none;}
+    .sidebar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1500ff;text-decoration:none;font-size:11px;gap:4px;transition:0.2s;}
+    .sidebar a i{font-size:18px;}
+    .sidebar a span{display:none;}
+    .add-btn{display:flex !important;background:#ffffff;color:#1500ff;width:55px;height:55px;border-radius:50%;align-items:center;justify-content:center;margin-top:-25px;border:4px solid #1500ff;}
+    .add-btn i{font-size:20px;}
+    .sidebar a.active{color:white;transform:translateY(-3px);background:#1500ff;}
+    .sidebar a.active i{color:white;}
+    .sidebar a.active::after{content:"";width:6px;height:6px;background:white;border-radius:50%;margin-top:4px;}
+    .navbar{left:0;}
+    .main{margin-left:0;margin-top:60px;margin-bottom:90px;}
+}
+
+body.dark-mode { background: #0f1117 !important; }
+body.dark-mode .sidebar { background: #111827; border-color:#1500ff; }
+body.dark-mode .sidebar img, body.dark-mode .navbar-logo { filter: brightness(0) invert(1); }
+body.dark-mode .navbar { background: #111827; border-color: #1500ff; }
+body.dark-mode .navbar-title { color: #ffffff; }
+body.dark-mode .main { background: #0f1117; }
+body.dark-mode .zones-map-section { background: #111827; border-color: #1500ff; }
+body.dark-mode .zones-map-header { border-color: #1500ff; }
+body.dark-mode .zones-map-title { color: #ffffff; }
+body.dark-mode .zones-map-footer { background: #0f1117; border-color: #1500ff; }
+body.dark-mode .zones-stat { color: #aaaaaa; }
+body.dark-mode .pro-table { background: #111827; }
+body.dark-mode .table-title { color: #ffffff; }
+body.dark-mode #mainTable thead { background: #0f1117; }
+body.dark-mode #mainTable th { color: #aaaaaa; border-color: #1500ff; }
+body.dark-mode #mainTable td { color: #ffffff; border-color: #1500ff; }
+body.dark-mode #mainTable tbody tr:hover { background: #1a1d2e; }
+body.dark-mode .client-avatar { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .prod-tag { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .dots-btn { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .dots-menu { background: #111827; border-color: #1500ff; }
+body.dark-mode .dots-item { color: #ffffff; }
+body.dark-mode .dots-item:hover { background: #1a1d2e; }
+body.dark-mode .f-btn { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .f-drop-menu { background: #111827; border-color: #1500ff; }
+body.dark-mode .f-drop-menu div { color: #ffffff; }
+body.dark-mode .f-drop-menu div:hover { background: #1a1d2e; }
+body.dark-mode .filters-bar { border-color: #1500ff; }
+body.dark-mode .mob-card { background: #111827; border-color: #1500ff; }
+body.dark-mode .mob-card-name { color: #ffffff; }
+body.dark-mode .mob-card-meta { color: #aaaaaa; }
+body.dark-mode .mob-avatar { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .mprod-pill { background: #1a1d2e; color: #ffffff; }
+body.dark-mode .chart-container { background: #111827; }
+body.dark-mode .chart-container h3 { color: #ffffff; }
+body.dark-mode .edit-sheet { background: #111827; }
+body.dark-mode .edit-header { border-color: #1500ff; }
+body.dark-mode .edit-title { color: #ffffff; }
+body.dark-mode .edit-section-label { color: #ffffff; }
+body.dark-mode .edit-divider { background: #1500ff; }
+body.dark-mode .edit-field label { color: #aaaaaa; }
+body.dark-mode .edit-field input, body.dark-mode .edit-field select { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+body.dark-mode .edit-product-row { background: #1a1d2e; border-color: #1500ff; }
+body.dark-mode .edit-cancel-btn { background: #1a1d2e; border-color: #1500ff; color: #ffffff; }
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <img src="kaayjayma-logo.png" alt="Logo Kaay Jayma">
+
+    <div class="sidebar-header desktop-only">
+        <h3>Kaay Jayma</h3>
+        <p>Gestion des commandes</p>
+    </div>
+
+    <div class="menu-section desktop-only">MENU</div>
+
+    <a href="dashboard.html">
+        <i class="fa-solid fa-house"></i><span>Dashboard</span>
+    </a>
+    <a href="historique.html" class="active">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>Historiques</span>
+    </a>
+    <a href="#" class="add-btn" onclick="openModal(event)">
+        <i class="fa-solid fa-plus"></i><span>Commandes</span>
+    </a>
+    
+    <a href="stock.html" class="desktop-only">
+    <i class="fa-solid fa-boxes-stacked"></i><span>Stock</span>
+</a>
+<a href="facture.html" class="desktop-only">
+    <i class="fa-solid fa-file-invoice"></i><span>Facture</span>
+</a>
+    <a href="stats.html">
+        <i class="fa-solid fa-chart-line"></i><span>Stats</span>
+    </a>
+    <a href="parametres.html" class="mobile-params-btn">
+        <i class="fa-solid fa-gear"></i><span>Paramètres</span>
+    </a>
+
+    <div class="sidebar-footer desktop-only">
+        <div class="user-info">
+            <i class="fa-solid fa-user"></i>
+            <div><strong>Agent Commercial</strong><small>Connecté</small></div>
+        </div>
+        <div class="version">Version 1.0</div>
+    </div>
+</div>
+
+<style>
+@media(min-width: 769px) {
+    .mobile-params-btn { display: none !important; }
+    .sidebar .add-btn { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; text-decoration: none; transition: 0.2s; margin: 4px 0; background: #1500ff; color: white !important; }
+    .sidebar .add-btn i { width: 20px; text-align: center; color: white; font-size: 16px; }
+    .sidebar .add-btn span { color: white; font-weight: 600; }
+    .sidebar .add-btn:hover { background: #1100cc; transform: translateX(3px); }
+}
+@media(max-width: 768px) {
+    .sidebar { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; display: flex; flex-direction: row; justify-content: space-around; align-items: center; padding: 0 8px; z-index: 1000; background: #ffffff; border-top: 1px solid #1500ff; border-top-left-radius: 18px; border-top-right-radius: 18px; }
+    .sidebar img { display: none; }
+    .sidebar .desktop-only, .sidebar .menu-section, .sidebar-footer, .sidebar-header { display: none !important; }
+    .sidebar a[href="clients"], .sidebar a[href="stock"], .sidebar a[href="facture"] { display: none !important; }
+    .sidebar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #1500ff; text-decoration: none; font-size: 10px; font-weight: 500; transition: 0.2s; padding: 6px 0; border-radius: 12px; }
+    .sidebar a i { font-size: 20px; }
+    .sidebar a span { display: block; font-size: 10px; }
+    .sidebar a.active { color: #1500ff; transform: translateY(-2px); background: transparent; }
+    .mobile-params-btn { display: flex !important; }
+    .sidebar .add-btn { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; background: #1500ff; display: flex !important; flex-direction: column; align-items: center; justify-content: center; margin-top: -22px; border: 4px solid #ffffff; box-shadow:0 0 0 2px #1500ff; gap: 0; padding: 0; transition: transform 0.2s; }
+    .sidebar .add-btn i { font-size: 22px; color: white; width: auto; }
+    .sidebar .add-btn span { display: none; }
+    .sidebar .add-btn:hover, .sidebar .add-btn:active { transform: translateY(-24px) scale(1.08); }
+}
+</style>
+
+<style>
+:root{
+    --blue:#1500ff;--blue-light:#eeeeff;--blue-mid:#1500ff;--red:#1500ff;--red-light:#eeeeff;
+    --dark:#1500ff;--mid:#6b7280;--soft:#f5f5ff;--border:#c9c9ff;--white:#FFFFFF;
+    --radius:14px;--radius-sm:10px;--shadow:0 20px 60px rgba(21,0,255,.18);
+}
+.modal{display:none;position:fixed;inset:0;background:rgba(21,0,255,0.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);justify-content:center;align-items:center;z-index:2000;padding:16px;animation:fadeOverlay .25s ease;}
+@keyframes fadeOverlay{from{opacity:0}to{opacity:1}}
+.modal-content{background:var(--white);width:100%;max-width:680px;border-radius:22px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow);animation:slideUp .3s cubic-bezier(.32,1,.56,1);font-family:'DM Sans',sans-serif;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.modal-content::-webkit-scrollbar{width:5px}
+.modal-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:22px 28px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);z-index:10;border-radius:22px 22px 0 0;}
+.modal-header h2{font-size:20px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:10px;}
+.modal-header h2 span{font-size:11px;font-weight:600;background:var(--blue-light);color:var(--blue);padding:4px 10px;border-radius:20px;letter-spacing:.3px;font-family:'DM Sans',sans-serif;}
+.close{width:36px;height:36px;border-radius:10px;background:var(--soft);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mid);font-size:16px;transition:.2s;}
+.close:hover{background:var(--red-light);color:var(--red)}
+.modal-body{padding:24px 28px 28px;display:flex;flex-direction:column;gap:24px;}
+.section-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;}
+.section-title i{font-size:13px;color:var(--blue);}
+.section-line{height:1px;background:var(--border);margin:0 -28px;}
+.client-toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.client-option input{display:none}
+.card-option{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--soft);cursor:pointer;transition:.2s;}
+.card-option .co-icon{width:38px;height:38px;border-radius:10px;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--blue);flex-shrink:0;transition:.2s;}
+.card-option .co-text span{display:block;font-size:13px;font-weight:600;color:var(--dark);}
+.card-option .co-text small{font-size:11px;color:var(--mid);}
+.card-option:hover{border-color:var(--blue-mid)}
+.client-option input:checked + .card-option{border-color:var(--blue);background:var(--blue-light);}
+.client-option input:checked + .card-option .co-icon{background:var(--blue);color:#fff;}
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.input-grid.full{grid-template-columns:1fr}
+.field-wrap{display:flex;flex-direction:column;gap:5px}
+.field-wrap label{font-size:11px;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;}
+.field-wrap input, .field-wrap select{padding:10px 13px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--soft);font-size:13px;color:var(--dark);font-family:'DM Sans',sans-serif;transition:.2s;outline:none;width:100%;}
+.field-wrap input:focus, .field-wrap select:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(21,0,255,.1);}
+.input-icon-wrap{position:relative;}
+.input-icon-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mid);font-size:14px;pointer-events:none;}
+.input-icon-wrap input{padding-left:35px}
+.client-results{border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-top:8px;display:none;}
+.client-result-item{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;transition:.15s;border-bottom:1px solid var(--border);}
+.client-result-item:last-child{border-bottom:none}
+.client-result-item:hover{background:var(--blue-light)}
+.cri-avatar{width:34px;height:34px;border-radius:10px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue);flex-shrink:0;}
+.cri-name{font-size:13px;font-weight:600;color:var(--dark)}
+.cri-addr{font-size:11px;color:var(--mid);margin-top:1px}
+.client-selected-box{display:none;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--radius-sm);border:1.5px solid var(--blue);background:var(--blue-light);margin-top:10px;}
+.csb-info{flex:1;min-width:0}
+.csb-name{font-size:14px;font-weight:600;color:var(--dark)}
+.csb-addr{font-size:11px;color:var(--mid);margin-top:2px}
+.csb-clear{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.7);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mid);flex-shrink:0;transition:.15s;}
+.csb-clear:hover{background:var(--red-light);color:var(--red)}
+.product-row{display:grid;grid-template-columns:2fr 1fr 40px;gap:10px;padding:14px;background:var(--soft);border-radius:var(--radius-sm);border:1.5px solid var(--border);align-items:end;transition:.2s;}
+.product-row:hover{border-color:var(--blue-mid);background:var(--white)}
+.product-row .field label{font-size:10px;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block;}
+.product-row select, .product-row input[type="number"]{width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);font-size:13px;color:var(--dark);font-family:'DM Sans',sans-serif;outline:none;transition:.2s;}
+.product-row select:focus, .product-row input[type="number"]:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,0,255,.1);}
+.remove{width:40px;height:40px;border-radius:8px;background:var(--red-light);border:1.5px solid transparent;color:var(--red);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.remove:hover{background:var(--red);color:white}
+.add-btn{width:100%;padding:12px;border:1.5px dashed var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--mid);font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;}
+.add-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.submit-btn{width:100%;padding:16px;border:none;border-radius:var(--radius);background:var(--red);color:white;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;}
+.submit-btn:hover{background:#1100cc;transform:translateY(-1px)}
+.submit-btn:active{transform:translateY(0)}
+
+@media(max-width:768px){
+    .modal{padding:0;align-items:flex-end}
+    .modal-content{border-radius:22px 22px 0 0;max-height:95vh;}
+    .modal-header{padding:18px 20px 14px}
+    .modal-body{padding:18px 20px 24px}
+    .client-toggle{grid-template-columns:1fr 1fr}
+    .card-option{padding:12px}
+    .card-option .co-icon{width:32px;height:32px;font-size:14px}
+    .card-option .co-text span{font-size:12px}
+    .card-option .co-text small{display:none}
+    .input-grid{grid-template-columns:1fr}
+    .product-row{grid-template-columns:1fr;gap:8px}
+    .remove{width:100%;height:38px;border-radius:8px}
+    .form-grid{grid-template-columns:1fr}
+}
+
+.client-block{border:1.5px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;background:var(--soft);position:relative;transition:.2s;}
+.client-block:hover{border-color:var(--blue-mid);background:var(--white);}
+.client-block-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.client-block-title{display:flex;align-items:center;gap:8px;}
+.client-block-num{font-size:13px;font-weight:700;color:var(--blue);background:var(--blue-light);padding:4px 12px;border-radius:20px;display:flex;align-items:center;gap:5px;}
+.client-block-remove{width:32px;height:32px;border-radius:8px;background:var(--red-light);border:none;color:var(--red);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.client-block-remove:hover{background:var(--red);color:white;}
+.client-block:first-child .client-block-remove{opacity:0.3;pointer-events:none;}
+.add-client-btn{width:100%;padding:13px;border:1.5px dashed var(--blue-mid);border-radius:var(--radius-sm);background:transparent;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-bottom:16px;font-family:'DM Sans',sans-serif;}
+.add-client-btn:hover{background:var(--blue-light);border-color:var(--blue);}
+.client-results-block{border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-top:8px;display:none;max-height:200px;overflow-y:auto;}
+</style>
+
+<div id="orderModal" class="modal">
+<div class="modal-content" style="max-width:480px">
+    <div class="modal-header">
+        <h2>
+            <i class="fa-solid fa-cart-plus" style="color:var(--blue);font-size:18px"></i>
+            Nouvelle commande
+        </h2>
+        <button class="close" onclick="closeModal()" title="Fermer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <form id="orderForm" onsubmit="submitOrder(event)">
+    <div class="modal-body">
+
+        <div class="section-title"><i class="fa-solid fa-user"></i> Client</div>
+        <div class="input-grid">
+            <div class="field-wrap">
+                <label>Prénom</label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="prenom" placeholder="ex: Moussa" required>
+                </div>
+            </div>
+            <div class="field-wrap">
+                <label>Nom</label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="nom" placeholder="ex: Diop" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-grid full" style="margin-top:12px">
+            <div class="field-wrap">
+                <label>Téléphone</label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-phone"></i>
+                    <input type="tel" name="telephone" placeholder="ex: 77 123 45 67" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-line"></div>
+
+        <div>
+            <div class="section-title"><i class="fa-solid fa-truck"></i> Livraison</div>
+
+            <div class="client-toggle">
+                <label class="client-option">
+                    <input type="radio" name="livraison" value="oui" onchange="toggleLivraison(true)">
+                    <div class="card-option">
+                        <div class="co-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                        <div class="co-text"><span>Oui</span><small>À livrer</small></div>
+                    </div>
+                </label>
+                <label class="client-option">
+                    <input type="radio" name="livraison" value="non" checked onchange="toggleLivraison(false)">
+                    <div class="card-option">
+                        <div class="co-icon"><i class="fa-solid fa-shop"></i></div>
+                        <div class="co-text"><span>Non</span><small>Retrait en boutique</small></div>
+                    </div>
+                </label>
+            </div>
+
+            <div id="livraisonDetails" style="display:none;margin-top:12px">
+                <div class="input-grid full">
+                    <div class="field-wrap">
+                        <label>Lieu de livraison</label>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-map-pin"></i>
+                            <input type="text" name="lieu_livraison" placeholder="ex: Dakar, Sacré-Cœur">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-line"></div>
+
+        <div>
+            <div class="section-title"><i class="fa-solid fa-money-bill-wave"></i> Paiement</div>
+            <div class="field-wrap">
+                <label>Mode de paiement</label>
+                <select name="mode_paiement" required>
+                    <option value="">Choisir...</option>
+                    <option>Espèce</option>
+                    <option>Wave</option>
+                    <option>Orange Money</option>
+                    <option>Virement / Versement</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            <i class="fa-solid fa-check-circle"></i> Enregistrer la commande
+        </button>
+
+    </div>
+    </form>
+</div>
+</div>
+
+<div id="confirmModal" class="modal">
+<div class="modal-content" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding:32px 28px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+            <i class="fa-solid fa-circle-check" style="font-size:28px;color:var(--blue)"></i>
+        </div>
+        <h2 style="font-size:17px;color:var(--dark);margin-bottom:8px">Commande enregistrée</h2>
+        <p style="font-size:13px;color:var(--mid);margin-bottom:22px">Souhaitez-vous envoyer la facture au client maintenant ?</p>
+
+        <button type="button" class="submit-btn" onclick="sendWhatsapp()" style="background:#25D366">
+            <i class="fa-brands fa-whatsapp"></i> Envoyer via WhatsApp
+        </button>
+        <button type="button" class="submit-btn" onclick="closeConfirmModal()" style="background:#6b7280;margin-top:10px">
+            <i class="fa-regular fa-clock"></i> Plus tard
+        </button>
+    </div>
+</div>
+</div>
+
+<script>
+function toggleLivraison(isOui) {
+    document.getElementById('livraisonDetails').style.display = isOui ? 'block' : 'none';
+    const lieuInput = document.querySelector('input[name="lieu_livraison"]');
+    if (lieuInput) lieuInput.required = isOui;
+}
+
+function openModal(e) {
+    if (e) e.preventDefault();
+    document.getElementById('orderForm').reset();
+    toggleLivraison(false);
+    document.getElementById('orderModal').style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('orderModal').style.display = 'none';
+}
+
+function submitOrder(e) {
+    e.preventDefault();
+    closeModal();
+    document.getElementById('confirmModal').style.display = 'flex';
+}
+
+function closeConfirmModal() {
+    document.getElementById('confirmModal').style.display = 'none';
+}
+
+function sendWhatsapp() {
+    alert('Simulation : ouverture de WhatsApp pour envoyer la facture.');
+    closeConfirmModal();
+}
+
+window.onclick = function(event) {
+    const orderModal = document.getElementById('orderModal');
+    const confirmModal = document.getElementById('confirmModal');
+    if (event.target === orderModal) orderModal.style.display = 'none';
+    if (event.target === confirmModal) confirmModal.style.display = 'none';
+};
+</script>
+
+<div class="navbar">
+    <h2 class="navbar-title">
+        Historique <span>Agent Commercial</span>
+    </h2>
+    <img src="kaayjayma-logo.png" alt="Logo EMCIE" class="navbar-logo">
+
+    <div class="navbar-right">
+        <button class="nav-icon-btn" onclick="toggleNotifications()" title="Notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notif-dot" id="notifDot"></span>
+        </button>
+
+        <div class="notif-overlay" id="notifOverlay" onclick="closeNotifOutside(event)">
+            <div class="notif-panel">
+                <div class="notif-header">
+                    <div class="notif-title">
+                        <i class="fa-solid fa-bell"></i> Notifications
+                        <span class="notif-count" id="notifCount">3</span>
+                    </div>
+                    <div class="notif-header-actions">
+                        <button class="notif-mark-all" onclick="markAllRead()">Tout lire</button>
+                        <button class="notif-close-btn" onclick="closeNotifications()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div class="notif-list" id="notifList">
+                    <div class="notif-item unread" onclick="markRead(this)">
+                        <div class="notif-icon-wrap"><i class="fa-solid fa-cart-plus"></i></div>
+                        <div class="notif-body">
+                            <div class="notif-text">Nouvelle commande de Boulangerie Thialy</div>
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> Il y a 14 min</div>
+                        </div>
+                        <span class="notif-unread-dot"></span>
+                    </div>
+                    <div class="notif-item unread" onclick="markRead(this)">
+                        <div class="notif-icon-wrap"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="notif-body">
+                            <div class="notif-text">Commande #CMD2 validée</div>
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> Il y a 2 h</div>
+                        </div>
+                        <span class="notif-unread-dot"></span>
+                    </div>
+                    <div class="notif-item unread" onclick="markRead(this)">
+                        <div class="notif-icon-wrap"><i class="fa-solid fa-user-plus"></i></div>
+                        <div class="notif-body">
+                            <div class="notif-text">Nouveau client ajouté : Épicerie Ndiaye</div>
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> Hier, 16h20</div>
+                        </div>
+                        <span class="notif-unread-dot"></span>
+                    </div>
+                </div>
+
+                <div class="notif-footer">
+                    <button class="notif-see-all"><i class="fa-solid fa-list"></i> Voir toutes les activités</button>
+                </div>
+            </div>
+        </div>
+
+        <a href="parametres.html" class="nav-icon-btn desktop-only" title="Paramètres"><i class="fa-solid fa-gear"></i></a>
+        <div class="nav-sep desktop-only"></div>
+
+        <div class="user-pill">
+            <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+            <span class="user-role">Agent Commercial</span>
+        </div>
+
+        <a href="logout.html" class="nav-icon-btn logout-btn desktop-only" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></a>
+        <a href="logout.html" class="nav-icon-btn logout-btn mobile-only" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></a>
+    </div>
+</div>
+
+<style>
+.notif-overlay { display: none; position: fixed; inset: 0; z-index: 5000; background: transparent; }
+.notif-overlay.open { display: block; }
+.notif-panel { position: fixed; top: 68px; right: 20px; width: 360px; max-height: 520px; background: #ffffff; border-radius: 20px; box-shadow: 0 16px 50px rgba(21,0,255,.15); border: 1px solid #1500ff; display: flex; flex-direction: column; overflow: hidden; animation: notifDrop .25s cubic-bezier(.32,1,.56,1); z-index: 5001; }
+@keyframes notifDrop { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.notif-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 14px; border-bottom: 1px solid #eeeeff; flex-shrink: 0; }
+.notif-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #1500ff; }
+.notif-title i { color: #1500ff; font-size: 15px; }
+.notif-count { background: #1500ff; color: white; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+.notif-header-actions { display: flex; align-items: center; gap: 8px; }
+.notif-mark-all { background: #eeeeff; border: none; color: #1500ff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: .2s; }
+.notif-mark-all:hover { background: #1500ff; color: white; }
+.notif-close-btn { background: #eeeeff; border: none; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #1500ff; cursor: pointer; transition: .2s; }
+.notif-close-btn:hover { background: #1500ff; color: #fff; }
+.notif-list { flex: 1; overflow-y: auto; padding: 8px 0; scrollbar-width: thin; scrollbar-color: #c9c9ff transparent; }
+.notif-list::-webkit-scrollbar { width: 4px; }
+.notif-list::-webkit-scrollbar-thumb { background: #c9c9ff; border-radius: 4px; }
+.notif-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 18px; cursor: pointer; transition: .15s; position: relative; border-bottom: 1px solid #f5f5ff; }
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: #f5f5ff; }
+.notif-item.unread { background: #eeeeff; }
+.notif-item.unread:hover { background: #e0e0ff; }
+.notif-icon-wrap { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; background:#eeeeff; color:#1500ff; }
+.notif-body { flex: 1; min-width: 0; }
+.notif-text { font-size: 13px; color: #1500ff; line-height: 1.45; margin-bottom: 5px; }
+.notif-time { font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 4px; }
+.notif-time i { font-size: 10px; }
+.notif-unread-dot { width: 8px; height: 8px; background: #1500ff; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.notif-footer { padding: 12px 18px; border-top: 1px solid #eeeeff; flex-shrink: 0; }
+.notif-see-all { width: 100%; padding: 10px; background: #eeeeff; border: none; border-radius: 10px; color: #1500ff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: .2s; }
+.notif-see-all:hover { background: #1500ff; color: white; }
+@media(max-width: 768px) { .notif-panel { top: auto; bottom: 80px; right: 12px; left: 12px; width: auto; max-height: 70vh; border-radius: 20px; } }
+
+.navbar { position: fixed; left: 250px; right: 0; height: 62px; background: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #1500ff; z-index: 100; }
+.navbar-title { font-size: 15px; font-weight: 600; color: #1500ff; display: flex; align-items: center; gap: 8px; }
+.navbar-title span { font-size: 13px; font-weight: 500; background: #eeeeff; color: #1500ff; padding: 3px 10px; border-radius: 20px; }
+.navbar-logo { display: none; height: 36px; }
+.navbar-right { display: flex; align-items: center; gap: 4px; }
+.nav-icon-btn { width: 36px; height: 36px; border-radius: 10px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1500ff; font-size: 16px; text-decoration: none; transition: .2s; position: relative; }
+.nav-icon-btn:hover { background: #eeeeff; }
+.notif-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; background: #1500ff; border-radius: 50%; border: 1.5px solid #fff; }
+.logout-btn:hover { background: #eeeeff; }
+.nav-sep { width: 1px; height: 24px; background: #1500ff; margin: 0 6px; }
+.user-pill { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 30px; border: 1px solid #1500ff; background: #ffffff; cursor: default; }
+.user-avatar { width: 28px; height: 28px; border-radius: 50%; background: #1500ff; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; }
+.user-role { font-size: 13px; font-weight: 500; color: #1500ff; white-space: nowrap; }
+.desktop-only { display: flex; }
+.mobile-only { display: none; }
+@media(max-width: 768px) {
+    .navbar { left: 0; padding: 0 16px; }
+    .navbar-title { display: none; }
+    .navbar-logo { display: block; }
+    .desktop-only { display: none !important; }
+    .mobile-only { display: flex; }
+    .user-role { font-size: 12px; }
+}
+</style>
+
+<script>
+function toggleNotifications() { document.getElementById('notifOverlay').classList.toggle('open'); }
+function closeNotifications() { document.getElementById('notifOverlay').classList.remove('open'); }
+function closeNotifOutside(e) { if (e.target === e.currentTarget) closeNotifications(); }
+function markRead(item) {
+    item.classList.remove('unread');
+    const dot = item.querySelector('.notif-unread-dot');
+    if (dot) dot.remove();
+    updateNotifCount();
+}
+function markAllRead() {
+    document.querySelectorAll('.notif-item.unread').forEach(item => {
+        item.classList.remove('unread');
+        const dot = item.querySelector('.notif-unread-dot');
+        if (dot) dot.remove();
+    });
+    updateNotifCount();
+}
+function updateNotifCount() {
+    const unread = document.querySelectorAll('.notif-item.unread').length;
+    const countEl = document.getElementById('notifCount');
+    const dotEl = document.getElementById('notifDot');
+    countEl.textContent = unread;
+    countEl.style.display = unread > 0 ? 'inline-flex' : 'none';
+    dotEl.style.display = unread > 0 ? 'block' : 'none';
+}
+updateNotifCount();
+</script>
+
+<div class="main">
+
+<div class="install-wrapper" id="installWrapper">
+    <div class="install-card">
+        <div class="install-top">
+            <div class="install-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+            <button class="install-close" onclick="closeInstall()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="install-body">
+            <strong>Installer l'application</strong>
+            <p>Accédez rapidement au dashboard depuis votre écran d'accueil</p>
+        </div>
+        <div class="install-btn" id="installBtn">
+            <i class="fa-solid fa-download"></i><span>Télécharger</span>
+        </div>
+    </div>
+</div>
+<style>
+.install-wrapper { position: fixed; bottom: 24px; right: 20px; z-index: 9999; }
+.install-card { background: #ffffff; border: 1px solid #1500ff; border-radius: 16px; padding: 16px; width: 240px; box-shadow: 0 8px 30px rgba(21,0,255,.12); display: flex; flex-direction: column; gap: 10px; }
+.install-top { display: flex; align-items: center; justify-content: space-between; }
+.install-icon { width: 38px; height: 38px; background: #eeeeff; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.install-icon i { color: #1500ff; font-size: 18px; }
+.install-close { background: #eeeeff; border: none; border-radius: 8px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1500ff; font-size: 14px; transition: 0.2s; }
+.install-close:hover { background: #1500ff; color: #fff; }
+.install-body strong { display: block; font-size: 13px; color: #1500ff; font-weight: 600; margin-bottom: 3px; }
+.install-body p { font-size: 11px; color: #6b7280; line-height: 1.5; margin: 0; }
+.install-btn { background: #1500ff; color: white; padding: 10px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; }
+.install-btn i { font-size: 14px; }
+.install-btn:hover { background: #1100cc; }
+@media(max-width: 768px) { .install-wrapper { bottom: 90px; right: 15px; } .install-card { width: 210px; } }
+</style>
+<script>
+function closeInstall() { document.getElementById("installWrapper").style.display = "none"; }
+let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'flex';
+});
+installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+    } else {
+        alert("Pour installer l'application :\nMenu navigateur → Ajouter à l'écran d'accueil");
+    }
+});
+setTimeout(() => {
+    if (!deferredPrompt) {
+        installBtn.style.display = 'flex';
+        installBtn.innerHTML = "Installer l'app";
+    }
+}, 5000);
+</script>
+
+
+
+
+<div class="pro-table">
+
+<div class="table-header">
+    <div class="table-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#1500ff" viewBox="0 0 16 16">
+            <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/>
+        </svg>
+        <span>Commandes récentes</span>
+    </div>
+    <button class="table-btn-add" onclick="openModal(event)"><i class="fa-solid fa-plus"></i> Ajouter</button>
+</div>
+
+<div class="filters-bar">
+    <div class="filters-left desktop-filters">
+        <button class="f-btn active" onclick="setFilter('all',this)">Toutes</button>
+
+        <div class="f-dropdown">
+            <button class="f-btn" onclick="toggleDrop('dropDate',this)">Date <i class="fa-solid fa-chevron-down"></i></button>
+            <div class="f-drop-menu" id="dropDate">
+                <div onclick="setFilter('date:aujourd_hui',this)">Aujourd'hui</div>
+                <div onclick="setFilter('date:semaine',this)">Semaine</div>
+                <div onclick="setFilter('date:mois',this)">Ce mois</div>
+            </div>
+        </div>
+
+        <div class="f-dropdown">
+            <button class="f-btn" onclick="toggleDrop('dropProd',this)">Modèle <i class="fa-solid fa-chevron-down"></i></button>
+            <div class="f-drop-menu" id="dropProd">
+                <div class="drop-group">iPhone 15</div>
+                <div onclick="setFilter('prod:iphone15',this)">— iPhone 15</div>
+                <div onclick="setFilter('prod:iphone15_pro',this)">— iPhone 15 Pro</div>
+                <div onclick="setFilter('prod:iphone15_pro_max',this)">— iPhone 15 Pro Max</div>
+                <div class="drop-group">iPhone 14</div>
+                <div onclick="setFilter('prod:iphone14',this)">— iPhone 14</div>
+                <div onclick="setFilter('prod:iphone14_pro',this)">— iPhone 14 Pro</div>
+                <div class="drop-group">Autres</div>
+                <div onclick="setFilter('prod:iphone13',this)">— iPhone 13</div>
+                <div onclick="setFilter('prod:se',this)">— iPhone SE</div>
+            </div>
+        </div>
+
+        <div class="f-dropdown">
+            <button class="f-btn" onclick="toggleDrop('dropZone',this)">Zone <i class="fa-solid fa-chevron-down"></i></button>
+            <div class="f-drop-menu" id="dropZone">
+                <div onclick="setFilter('zone:dakar',this)">Dakar</div>
+                <div onclick="setFilter('zone:thies',this)">Thiès</div>
+                <div onclick="setFilter('zone:pikine',this)">Pikine</div>
+                <div onclick="setFilter('zone:medina',this)">Médina</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-filters-bar">
+        <button class="mf-pill active" onclick="setFilter('all',this); setMobilePill(this)">Toutes</button>
+        <button class="mf-pill" onclick="openMobileModal('trier')"><i class="fa-solid fa-sliders"></i> Trier par</button>
+    </div>
+</div>
+
+<div class="mob-modal-overlay" id="mobModalOverlay" onclick="closeMobileModal()">
+    <div class="mob-modal-sheet" onclick="event.stopPropagation()">
+        <div class="mob-modal-handle"></div>
+        <div id="mobPanelTrier" class="mob-panel">
+            <div class="mob-modal-header">
+                <span><i class="fa-solid fa-sliders"></i> Trier par</span>
+                <button onclick="closeMobileModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="mob-accordion">
+                <div class="mob-accordion-header" onclick="toggleAccordion(this)">
+                    <div class="mob-accordion-left"><i class="fa-solid fa-calendar-days"></i><span>Date</span></div>
+                    <i class="fa-solid fa-chevron-right mob-accordion-arrow"></i>
+                </div>
+                <div class="mob-accordion-body">
+                    <div class="mob-chips">
+                        <div class="mob-chip" onclick="setFilter('date:aujourd_hui',this); closeMobileModal()">Aujourd'hui</div>
+                        <div class="mob-chip" onclick="setFilter('date:semaine',this); closeMobileModal()">Semaine</div>
+                        <div class="mob-chip" onclick="setFilter('date:mois',this); closeMobileModal()">Ce mois</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mob-accordion">
+                <div class="mob-accordion-header" onclick="toggleAccordion(this)">
+                    <div class="mob-accordion-left"><i class="fa-solid fa-mobile-screen"></i><span>Modèle</span></div>
+                    <i class="fa-solid fa-chevron-right mob-accordion-arrow"></i>
+                </div>
+                <div class="mob-accordion-body">
+                    <div class="mob-chips">
+                        <div class="mob-chip" onclick="setFilter('prod:iphone15',this); closeMobileModal()">iPhone 15</div>
+                        <div class="mob-chip" onclick="setFilter('prod:iphone15_pro',this); closeMobileModal()">iPhone 15 Pro</div>
+                        <div class="mob-chip" onclick="setFilter('prod:iphone14',this); closeMobileModal()">iPhone 14</div>
+                        <div class="mob-chip" onclick="setFilter('prod:se',this); closeMobileModal()">iPhone SE</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mob-accordion">
+                <div class="mob-accordion-header" onclick="toggleAccordion(this)">
+                    <div class="mob-accordion-left"><i class="fa-solid fa-map-location-dot"></i><span>Zone</span></div>
+                    <i class="fa-solid fa-chevron-right mob-accordion-arrow"></i>
+                </div>
+                <div class="mob-accordion-body">
+                    <div class="mob-chips">
+                        <div class="mob-chip" onclick="setFilter('zone:dakar',this); closeMobileModal()">Dakar</div>
+                        <div class="mob-chip" onclick="setFilter('zone:pikine',this); closeMobileModal()">Pikine</div>
+                        <div class="mob-chip" onclick="setFilter('zone:medina',this); closeMobileModal()">Médina</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.desktop-filters { display: flex; }
+.mobile-filters-bar { display: none; }
+@media(max-width: 768px) {
+    .desktop-filters { display: none !important; }
+    .mobile-filters-bar { display: flex; align-items: center; gap: 8px; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0 4px; }
+    .mobile-filters-bar::-webkit-scrollbar { display: none; }
+    .filters-bar { padding: 8px 0; overflow: visible; }
+    .mf-pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; padding: 8px 14px; border-radius: 20px; border: 1px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 13px; cursor: pointer; transition: 0.2s; }
+    .mf-pill.active, .mf-pill:hover { background: #1500ff; color: white; }
+    .mf-pill i { font-size: 12px; }
+}
+.mob-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(21,0,255,0.35); backdrop-filter: blur(4px); z-index: 9999; align-items: flex-end; justify-content: center; }
+.mob-modal-overlay.open { display: flex; }
+.mob-modal-sheet { background: #ffffff; width: 100%; max-width: 540px; border-radius: 22px 22px 0 0; padding: 12px 0 40px; max-height: 80vh; overflow-y: auto; animation: slideUp 0.28s cubic-bezier(.32,1,.56,1); }
+.mob-modal-handle { width: 40px; height: 4px; background: #1500ff; border-radius: 2px; margin: 0 auto 16px; }
+.mob-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 0 18px 14px; border-bottom: 1px solid #eeeeff; margin-bottom: 8px; }
+.mob-modal-header span { font-size: 15px; font-weight: 600; color: #1500ff; display: flex; align-items: center; gap: 8px; }
+.mob-modal-header button { background: #eeeeff; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 15px; color: #1500ff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+.mob-accordion { border-bottom: 1px solid #eeeeff; margin: 0 8px; }
+.mob-accordion-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; cursor: pointer; border-radius: 10px; transition: 0.15s; }
+.mob-accordion-header:hover { background: #f5f5ff; }
+.mob-accordion-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #1500ff; }
+.mob-accordion-left i { font-size: 15px; color: #1500ff; width: 20px; text-align: center; }
+.mob-accordion-arrow { font-size: 12px; color: #1500ff; transition: transform 0.25s ease; }
+.mob-accordion.open .mob-accordion-arrow { transform: rotate(90deg); }
+.mob-accordion.open .mob-accordion-header { background: #eeeeff; }
+.mob-accordion-body { display: none; padding: 8px 4px 14px; }
+.mob-accordion.open .mob-accordion-body { display: block; }
+.mob-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px; }
+.mob-chip { display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: 20px; border: 1.5px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+.mob-chip:hover, .mob-chip.selected { background: #1500ff; color: white; }
+
+.pagination-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 4px 4px; gap: 10px; flex-wrap: wrap; }
+.pagination-info { font-size: 12px; color: #6b7280; font-weight: 500; white-space: nowrap; }
+.pagination-info strong { color: #1500ff; }
+.pagination-controls { display: flex; align-items: center; gap: 4px; }
+.pag-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; text-decoration: none; }
+.pag-btn:hover:not(:disabled) { background: #1500ff; color: white; }
+.pag-btn:disabled { opacity: 0.35; cursor: default; }
+.pag-btn.active { background: #1500ff; color: white; }
+.pag-arrow { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+.pag-arrow:hover:not(:disabled) { background: #1500ff; color: white; }
+.pag-arrow:disabled { opacity: 0.35; cursor: default; }
+@media(max-width: 768px) { .pagination-bar { padding: 12px 0 4px; } .pag-btn { width: 32px; height: 32px; font-size: 12px; } .pag-arrow { width: 32px; height: 32px; font-size: 13px; } .pagination-info { font-size: 11px; } }
+
+.pro-table { margin-top: 30px; background: white; padding: 20px; border-radius: 20px; border: 1px solid #1500ff; }
+.table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.table-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #1500ff; }
+.table-btn-add { background: #1500ff; border: none; color: white; padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+.table-btn-add:hover { background: #1100cc; }
+.filters-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid #eeeeff; border-bottom: 1px solid #eeeeff; margin-bottom: 16px; }
+.filters-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.f-btn { background: #ffffff; border: 1px solid #1500ff; color: #1500ff; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 5px; transition: 0.2s; white-space: nowrap; }
+.f-btn:hover, .f-btn.active { background: #1500ff; color: white; }
+.f-btn i { font-size: 10px; }
+.f-dropdown { position: relative; }
+.f-drop-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: white; border: 1px solid #1500ff; border-radius: 12px; box-shadow: 0 8px 24px rgba(21,0,255,.15); min-width: 180px; z-index: 1000; overflow: visible; padding: 6px 0; }
+.f-drop-menu.show { display: block; }
+.f-drop-menu div { padding: 9px 14px; font-size: 13px; color: #1500ff; cursor: pointer; transition: 0.15s; }
+.f-drop-menu div:hover { background: #eeeeff; }
+.drop-group { font-size: 10px !important; font-weight: 600 !important; color: #6b7280 !important; padding: 8px 14px 4px !important; cursor: default !important; text-transform: uppercase; letter-spacing: 0.5px; background: transparent !important; }
+.desktop-table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead { background: #f5f5ff; }
+th { padding: 11px 12px; font-size: 11px; font-weight: 600; color: #1500ff; text-align: left; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.4px; }
+td { padding: 13px 12px; border-bottom: 1px solid #eeeeff; font-size: 13px; color: #1500ff; vertical-align: middle; }
+tbody tr:hover { background: #f5f5ff; }
+.client-cell { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.client-avatar { width: 30px; height: 30px; background: #eeeeff; color: #1500ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.prod-tag { display: block; font-size: 11px; color: #1500ff; background: #eeeeff; border-radius: 5px; padding: 2px 6px; margin-bottom: 2px; white-space: nowrap; }
+.zone-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #6b7280; }
+.zone-tag i { color: #1500ff; font-size: 10px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; background:#eeeeff; color:#1500ff; }
+.menu-cell { position: relative; }
+.dots-btn { background: #ffffff; border: 1px solid #1500ff; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #1500ff; font-size: 14px; transition: 0.2s; }
+.dots-btn:hover { background: #eeeeff; }
+.dots-menu { display: none; position: fixed; background: white; border: 1px solid #1500ff; border-radius: 12px; box-shadow: 0 10px 30px rgba(21,0,255,.15); min-width: 180px; z-index: 9999; padding: 6px 0; }
+.dots-menu.show { display: block; }
+.dots-item { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 13px; color: #1500ff; cursor: pointer; transition: 0.15s; }
+.dots-item:hover { background: #eeeeff; }
+.dots-item i { width: 16px; font-size: 13px; color: #1500ff; }
+.dots-item.danger { color: #1500ff; }
+.dots-item.danger:hover { background: #eeeeff; }
+.mob-filter-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+.mob-filter-pills::-webkit-scrollbar { display: none; }
+.mob-pill { flex-shrink: 0; padding: 7px 16px; border-radius: 20px; border: 1.5px solid #1500ff; background: #ffffff; color: #1500ff; font-size: 12px; font-weight: 500; cursor: pointer; transition: .2s; white-space: nowrap; }
+.mob-pill.active, .mob-pill:hover { background: #1500ff; color: white; }
+.mob-list { display: flex; flex-direction: column; gap: 10px; }
+.mob-card { background: white; border: 1px solid #1500ff; border-radius: 16px; padding: 14px; cursor: pointer; transition: .2s; position: relative; }
+.mob-card:active { transform: scale(0.985); }
+.mob-card-main { display: flex; align-items: flex-start; gap: 10px; }
+.mob-avatar { width: 38px; height: 38px; border-radius: 10px; background: #eeeeff; color: #1500ff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+.mob-card-info { flex: 1; min-width: 0; }
+.mob-card-name { font-size: 13px; font-weight: 600; color: #1500ff; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mob-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 11px; color: #6b7280; }
+.mob-zone i { color: #1500ff; font-size: 10px; margin-right: 2px; }
+.mob-card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.mbadge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; white-space: nowrap; background:#eeeeff; color:#1500ff; }
+.mob-card-prods { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.mprod-pill { background: #eeeeff; color: #1500ff; font-size: 10px; padding: 3px 8px; border-radius: 6px; }
+
+.receipt-overlay { display: none; position: fixed; inset: 0; background: rgba(21,0,255,0.35); backdrop-filter: blur(5px); z-index: 8888; align-items: flex-end; justify-content: center; }
+.receipt-overlay.open { display: flex; }
+.receipt-sheet { background: #ffffff; width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 0 0 40px; max-height: 92vh; overflow-y: auto; animation: receiptUp .32s cubic-bezier(.32,1,.56,1); font-family: 'Courier New', monospace; }
+@keyframes receiptUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.receipt-handle { width: 40px; height: 4px; background: #1500ff; border-radius: 2px; margin: 14px auto 0; }
+.receipt-top { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 12px; border-bottom: 1px solid #eeeeff; }
+.receipt-logo { display: flex; align-items: center; gap: 10px; }
+.receipt-logo img { height: 32px; object-fit: contain; }
+.receipt-company { font-size: 13px; font-weight: 700; color: #1500ff; font-family: Arial, sans-serif; letter-spacing: .3px; }
+.receipt-tagline { font-size: 10px; color: #6b7280; font-family: Arial, sans-serif; }
+.receipt-close { width: 32px; height: 32px; border-radius: 8px; background: #eeeeff; border: none; color: #1500ff; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.receipt-close:hover { background: #1500ff; color:#fff; }
+.receipt-status-bar { display: flex; align-items: center; gap: 8px; padding: 12px 20px; background: #f5f5ff; border-bottom: 1px solid #eeeeff; }
+.rs-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; font-family: Arial, sans-serif; background:#eeeeff; color:#1500ff; }
+.rs-ref { margin-left: auto; font-size: 12px; font-weight: 700; color: #1500ff; letter-spacing: 1px; }
+.receipt-dashes { border-top: 2px dashed #1500ff; margin: 14px 20px; }
+.receipt-section-label { font-size: 10px; font-weight: 700; color: #1500ff; text-transform: uppercase; letter-spacing: 1px; padding: 0 20px 8px; font-family: Arial, sans-serif; }
+.receipt-row { display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+.receipt-avatar { width: 42px; height: 42px; border-radius: 12px; background: #eeeeff; color: #1500ff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; font-family: Arial, sans-serif; flex-shrink: 0; }
+.receipt-client-name { font-size: 15px; font-weight: 700; color: #1500ff; font-family: Arial, sans-serif; }
+.receipt-client-zone { font-size: 11px; color: #6b7280; margin-top: 3px; font-family: Arial, sans-serif; }
+.receipt-client-zone i { color: #1500ff; font-size: 10px; margin-right: 3px; }
+.receipt-table { width: calc(100% - 40px); margin: 0 20px; border-collapse: collapse; font-size: 12px; }
+.receipt-table thead tr { border-bottom: 1px solid #1500ff; }
+.receipt-table th { text-align: left; padding: 6px 0; font-size: 10px; font-weight: 700; color: #1500ff; text-transform: uppercase; letter-spacing: .5px; font-family: Arial, sans-serif; }
+.receipt-table th:last-child, .receipt-table td:last-child { text-align: right; }
+.receipt-table td { padding: 8px 0; color: #1500ff; border-bottom: 1px dotted #eeeeff; font-family: 'Courier New', monospace; }
+.receipt-table tr:last-child td { border-bottom: none; }
+.receipt-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+.receipt-meta-item { display: flex; flex-direction: column; gap: 3px; }
+.rmi-label { font-size: 10px; color: #6b7280; text-transform: uppercase; letter-spacing: .5px; font-family: Arial, sans-serif; }
+.rmi-val { font-size: 13px; font-weight: 600; color: #1500ff; font-family: Arial, sans-serif; }
+.receipt-actions { display: flex; align-items: center; gap: 8px; padding: 0 20px; flex-wrap: wrap; }
+.ract-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 10px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: .2s; font-family: Arial, sans-serif; }
+.ract-btn:hover { opacity: .85; }
+.ract-btn.send { background: #1500ff; color: white; }
+.ract-btn.blue { background: #eeeeff; color: #1500ff; }
+.ract-btn.red { background: #eeeeff; color: #1500ff; margin-left: auto; }
+.receipt-footer { padding: 20px 20px 0; text-align: center; }
+.receipt-barcode { height: 36px; background: repeating-linear-gradient(90deg, #1500ff 0px, #1500ff 2px, #ffffff 2px, #ffffff 4px); border-radius: 3px; margin-bottom: 10px; opacity: .5; }
+.receipt-footer-text { font-size: 11px; color: #6b7280; font-family: 'Courier New', monospace; letter-spacing: .5px; }
+
+.chart-container { margin-top: 30px; background: white; padding: 24px; border-radius: 20px; border: 1px solid #1500ff; }
+.chart-container h3 { color: #1500ff; margin-bottom: 20px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.chart-badge { font-size: 11px; font-weight: 600; background: #eeeeff; color: #1500ff; padding: 3px 10px; border-radius: 20px; letter-spacing: .3px; }
+.bar-chart-wrap { position: relative; width: 100%; height: 300px; }
+.chart-total { margin-top: 18px; padding-top: 14px; border-top: 1px solid #eeeeff; display: flex; align-items: baseline; gap: 8px; }
+.chart-total span { font-size: 28px; font-weight: 700; color: #1500ff; }
+.chart-total small { font-size: 13px; color: #6b7280; }
+.chart-evol-stats { display: flex; gap: 20px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eeeeff; flex-wrap: wrap; }
+.evol-stat { display: flex; flex-direction: column; gap: 3px; }
+.evol-stat-label { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: .4px; }
+.evol-stat-value { font-size: 20px; font-weight: 700; color: #1500ff; display: flex; align-items: center; gap: 6px; }
+.evol-stat-value.up { color: #16a34a; }
+.evol-stat-value i { font-size: 14px; }
+.charts-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; margin-top: 30px; }
+@media(max-width: 980px) { .charts-grid { grid-template-columns: 1fr; } }
+@media(max-width: 768px) { .bar-chart-wrap { height: 220px; } .chart-container h3 { font-size: 14px; } .charts-grid { margin-top: 20px; gap: 14px; } .chart-container { padding: 16px; } .chart-evol-stats { gap: 14px; } }
+
+@media(max-width: 768px) { .desktop-table { display: none !important; } .mobile-table { display: block; } }
+@media(min-width: 769px) { .mobile-table { display: none; } .desktop-table { display: block; } }
+</style>
+
+<div class="desktop-table">
+<table id="mainTable">
+    <thead>
+        <tr>
+            <th>Date</th><th>Client</th><th>Modèle</th><th>Zone</th><th>Quantité</th>
+            <th>Livraison souhaitée</th><th>Paiement</th><th>Statut</th><th></th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+<div class="pagination-bar" id="paginationDesktop">
+    <div class="pagination-info" id="paginationInfoDesktop">—</div>
+    <div class="pagination-controls" id="paginationControlsDesktop"></div>
+</div>
+</div>
+
+<div class="mobile-table">
+    <div class="mob-filter-pills" id="mobFilterPills">
+        <button class="mob-pill" onclick="filterMobile('brouillon',this)">Brouillons</button>
+        <button class="mob-pill" onclick="filterMobile('envoyé',this)">Envoyées</button>
+    </div>
+    <div class="mob-list" id="mobList"></div>
+    <div class="pagination-bar" id="paginationMobile" style="margin-top:14px">
+        <div class="pagination-info" id="paginationInfoMobile">—</div>
+        <div class="pagination-controls" id="paginationControlsMobile"></div>
+    </div>
+</div>
+
+</div>
+
+<div class="charts-grid">
+    <div class="chart-container">
+        <h3><i class="fa-solid fa-chart-line"></i> Évolution des ventes <span class="chart-badge">6 derniers mois</span></h3>
+        <div class="bar-chart-wrap"><canvas id="evolutionChart"></canvas></div>
+        <div class="chart-evol-stats">
+            <div class="evol-stat">
+                <span class="evol-stat-label">Total vendu</span>
+                <span class="evol-stat-value" id="evolTotal">0</span>
+            </div>
+            <div class="evol-stat">
+                <span class="evol-stat-label">Moyenne / mois</span>
+                <span class="evol-stat-value" id="evolAvg">0</span>
+            </div>
+            <div class="evol-stat">
+                <span class="evol-stat-label">Progression</span>
+                <span class="evol-stat-value up" id="evolGrowth"><i class="fa-solid fa-arrow-trend-up"></i> 0%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <h3><i class="fa-solid fa-mobile-screen"></i> Répartition par modèle <span class="chart-badge">Cumul période</span></h3>
+        <div class="bar-chart-wrap"><canvas id="modelHistoryChart"></canvas></div>
+        <div class="chart-total"><span id="totalCaisses">0</span><small>unités vendues sur la période</small></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const evolutionLabels = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin'];
+const evolutionData = [70, 78, 84, 90, 98, 106];
+
+const produitsHistorique = [
+    { label: 'iPhone 15 Pro', valeur: 132 },
+    { label: 'iPhone 15', valeur: 110 },
+    { label: 'iPhone 14 Pro', valeur: 88 },
+    { label: 'iPhone 14', valeur: 96 },
+    { label: 'iPhone 13', valeur: 58 },
+    { label: 'iPhone SE', valeur: 42 }
+];
+
+const evolTotal = evolutionData.reduce((a, b) => a + b, 0);
+const evolAvg = Math.round(evolTotal / evolutionData.length);
+const evolGrowth = Math.round(((evolutionData[evolutionData.length - 1] - evolutionData[0]) / evolutionData[0]) * 100);
+
+document.getElementById('evolTotal').textContent = evolTotal.toLocaleString('fr-FR') + ' u.';
+document.getElementById('evolAvg').textContent = evolAvg.toLocaleString('fr-FR') + ' u.';
+document.getElementById('evolGrowth').innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> +${evolGrowth}%`;
+
+const totalModeles = produitsHistorique.reduce((a, b) => a + b.valeur, 0);
+document.getElementById('totalCaisses').innerText = totalModeles.toLocaleString('fr-FR');
+
+new Chart(document.getElementById('evolutionChart'), {
+    type: 'line',
+    data: {
+        labels: evolutionLabels,
+        datasets: [{
+            label: 'Unités vendues',
+            data: evolutionData,
+            borderColor: '#1500ff',
+            backgroundColor: (ctx) => {
+                const chart = ctx.chart;
+                const { ctx: c, chartArea } = chart;
+                if (!chartArea) return 'rgba(21,0,255,0.08)';
+                const gradient = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                gradient.addColorStop(0, 'rgba(21,0,255,0.30)');
+                gradient.addColorStop(1, 'rgba(21,0,255,0.02)');
+                return gradient;
+            },
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#1500ff',
+            pointBorderWidth: 2,
+            borderWidth: 3,
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: { label: ctx => ` ${ctx.parsed.y} unités vendues` },
+                backgroundColor: '#1500ff', padding: 10, cornerRadius: 8,
+                titleFont: { size: 12 }, bodyFont: { size: 13, weight: '600' },
+            }
+        },
+        scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#1500ff' } },
+            y: { grid: { color: '#eeeeff', lineWidth: 1 }, border: { dash: [4, 4], display: false }, ticks: { font: { size: 11 }, color: '#1500ff', callback: val => val + ' u.' }, beginAtZero: true }
+        }
+    }
+});
+
+new Chart(document.getElementById('modelHistoryChart'), {
+    type: 'bar',
+    data: {
+        labels: produitsHistorique.map(p => p.label),
+        datasets: [{
+            label: 'Unités vendues',
+            data: produitsHistorique.map(p => p.valeur),
+            backgroundColor: '#1500ff',
+            borderRadius: 8, borderSkipped: false, barPercentage: 0.6,
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: { label: ctx => ` ${ctx.parsed.x} unités (${Math.round(ctx.parsed.x / totalModeles * 100)}%)` },
+                backgroundColor: '#1500ff', padding: 10, cornerRadius: 8,
+                titleFont: { size: 12 }, bodyFont: { size: 13, weight: '600' },
+            }
+        },
+        scales: {
+            x: { grid: { color: '#eeeeff', lineWidth: 1 }, border: { dash: [4, 4], display: false }, ticks: { font: { size: 11 }, color: '#1500ff', callback: val => val + ' u.' }, beginAtZero: true },
+            y: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#1500ff' } }
+        }
+    }
+});
+</script>
+
+<script>
+const commandesData = [
+    { id: 1, ref: 'CMD1', date: '20 Juin 2026', date_raw: '2026-06-20', client: 'Amadou Ba', zone: 'Pikine, Castor', produits: [{nom:'iPhone 15 Pro 256Go', qte:1}], unites: 1, livraison: '22 Juin 2026', statut: 'Validée', agentStatut: 'Envoyé' },
+    { id: 2, ref: 'CMD2', date: '21 Juin 2026', date_raw: '2026-06-21', client: 'Awa Ka', zone: 'Médina, Dakar', produits: [{nom:'iPhone 14', qte:1},{nom:'iPhone SE', qte:1}], unites: 2, livraison: '24 Juin 2026', statut: 'En attente', agentStatut: 'Brouillon' },
+    { id: 3, ref: 'CMD3', date: '22 Juin 2026', date_raw: '2026-06-22', client: 'Ndiaye Sow', zone: 'Liberté 6, Dakar', produits: [{nom:'iPhone 15 Pro Max 512Go', qte:1}], unites: 1, livraison: '25 Juin 2026', statut: 'Validée', agentStatut: 'Envoyé' },
+    { id: 4, ref: 'CMD4', date: '23 Juin 2026', date_raw: '2026-06-23', client: 'Diarra Ndiaye', zone: 'Pikine, Castor', produits: [{nom:'iPhone 13', qte:1}], unites: 1, livraison: '26 Juin 2026', statut: 'En attente', agentStatut: 'Brouillon' },
+    { id: 5, ref: 'CMD5', date: '24 Juin 2026', date_raw: '2026-06-24', client: 'Lamine Ndaw', zone: 'Médina, Dakar', produits: [{nom:'iPhone 14 Pro 128Go', qte:1}], unites: 1, livraison: '27 Juin 2026', statut: 'Validée', agentStatut: 'Envoyé' }
+];
+
+const PAGE_SIZE = 5;
+let currentPageDesktop = 1;
+let currentPageMobile = 1;
+
+function renderDesktopTable() {
+    const tbody = document.querySelector('#mainTable tbody');
+    tbody.innerHTML = '';
+    commandesData.forEach(c => {
+        const prods = c.produits.map(p => `<span class="prod-tag">${p.nom} x${p.qte}</span>`).join('');
+        const initiale = (c.client || 'C')[0].toUpperCase();
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${c.date.split(' ').slice(0,2).join(' ')}</td>
+            <td><div class="client-cell"><div class="client-avatar">${initiale}</div>${c.client}</div></td>
+            <td>${prods}</td>
+            <td><span class="zone-tag"><i class="fa-solid fa-location-dot"></i>${c.zone}</span></td>
+            <td><span class="badge">${c.unites} unité${c.unites > 1 ? 's' : ''}</span></td>
+            <td><span class="badge">${c.livraison.split(' ').slice(0,2).join(' ')}</span></td>
+            <td>—</td>
+            <td><span class="badge">${c.agentStatut}</span></td>
+            <td class="menu-cell">
+                <button class="dots-btn" onclick="toggleMenu(this)"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <div class="dots-menu">
+                    <div class="dots-item" onclick="editOrder(${c.id})"><i class="fa-solid fa-pen"></i> Modifier</div>
+                    <div class="dots-item danger" onclick="deleteOrder(${c.id})"><i class="fa-solid fa-trash"></i> Supprimer</div>
+                </div>
+            </td>
+        </tr>`;
+    });
+    applyPaginationDesktop();
+}
+
+function renderMobileList() {
+    const mobList = document.getElementById('mobList');
+    mobList.innerHTML = '';
+    commandesData.forEach(c => {
+        const initiale = (c.client || 'C')[0].toUpperCase();
+        const prods = c.produits.slice(0,2).map(p => `<span class="mprod-pill">${p.nom} x${p.qte}</span>`).join('');
+        const more = c.produits.length > 2 ? `<span class="mprod-pill">+${c.produits.length-2}</span>` : '';
+
+        mobList.innerHTML += `
+        <div class="mob-card" data-status="${c.statut}" data-agent-statut="${c.agentStatut.toLowerCase()}" onclick="openReceipt(${c.id})">
+            <div class="mob-card-main">
+                <div class="mob-avatar">${initiale}</div>
+                <div class="mob-card-info">
+                    <div class="mob-card-name">${c.client}</div>
+                    <div class="mob-card-meta">
+                        <span>#${c.ref}</span><span>·</span><span>${c.date.split(' ').slice(0,2).join(' ')}</span><span>·</span>
+                        <span class="mob-zone"><i class="fa-solid fa-location-dot"></i>${c.zone.split(',')[0]}</span>
+                    </div>
+                </div>
+                <div class="mob-card-right">
+                    <span class="mbadge">${c.statut}</span>
+                    <span class="mbadge">${c.agentStatut}</span>
+                </div>
+            </div>
+            <div class="mob-card-prods">${prods}${more}</div>
+        </div>
+
+        <div class="receipt-overlay" id="receipt-${c.id}" onclick="closeReceiptOutside(event,${c.id})">
+        <div class="receipt-sheet">
+            <div class="receipt-handle"></div>
+            <div class="receipt-top">
+                <div class="receipt-logo">
+                    <img src="logo.png" alt="Boutique" onerror="this.style.display='none'">
+                    <div>
+                        <div class="receipt-company">iStore Dakar</div>
+                        <div class="receipt-tagline">Vente de smartphones</div>
+                    </div>
+                </div>
+                <button class="receipt-close" onclick="closeReceipt(${c.id})"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="receipt-status-bar">
+                <span class="rs-badge">${c.statut}</span>
+                <span class="rs-badge">${c.agentStatut}</span>
+                <span class="rs-ref">#${c.ref}</span>
+            </div>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-section-label">Client</div>
+            <div class="receipt-row">
+                <div class="receipt-avatar">${initiale}</div>
+                <div>
+                    <div class="receipt-client-name">${c.client}</div>
+                    <div class="receipt-client-zone"><i class="fa-solid fa-location-dot"></i> ${c.zone}</div>
+                </div>
+            </div>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-section-label">Commande</div>
+            <table class="receipt-table">
+                <thead><tr><th>Modèle</th><th>Quantité</th></tr></thead>
+                <tbody>${c.produits.map(p => `<tr><td>${p.nom}</td><td>${p.qte} u.</td></tr>`).join('')}</tbody>
+            </table>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-meta-grid">
+                <div class="receipt-meta-item"><span class="rmi-label">Date commande</span><span class="rmi-val">${c.date}</span></div>
+                <div class="receipt-meta-item"><span class="rmi-label">Livraison souhaitée</span><span class="rmi-val">${c.livraison}</span></div>
+                <div class="receipt-meta-item"><span class="rmi-label">Quantité totale</span><span class="rmi-val">${c.unites} unité${c.unites > 1 ? 's' : ''}</span></div>
+            </div>
+            <div class="receipt-dashes"></div>
+            <div class="receipt-actions">
+                <button class="ract-btn blue" onclick="editOrder(${c.id})"><i class="fa-solid fa-pen"></i> Modifier</button>
+                ${c.agentStatut === 'Brouillon' ? `<button class="ract-btn send" onclick="sendOrder(this, ${c.id})"><i class="fa-solid fa-paper-plane"></i> Envoyer</button>` : ''}
+                <button class="ract-btn red" onclick="deleteOrder(${c.id})"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="receipt-footer">
+                <div class="receipt-barcode"></div>
+                <div class="receipt-footer-text">Merci pour votre confiance · iStore v1.0</div>
+            </div>
+        </div>
+        </div>`;
+    });
+    applyPaginationMobile();
+}
+
+function getAllDesktopRows() { return Array.from(document.querySelectorAll('#mainTable tbody tr')); }
+function getAllMobileCards() { return Array.from(document.querySelectorAll('#mobList .mob-card')); }
+
+function applyPaginationDesktop() {
+    const rows = getAllDesktopRows().filter(r => !r.dataset.hiddenByFilter);
+    const total = rows.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPageDesktop > totalPages) currentPageDesktop = totalPages;
+    const start = (currentPageDesktop - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    rows.forEach((r, i) => { r.style.display = (i >= start && i < end) ? '' : 'none'; });
+    const from = total === 0 ? 0 : start + 1;
+    const to = Math.min(end, total);
+    document.getElementById('paginationInfoDesktop').innerHTML = `<strong>${from}–${to}</strong> sur <strong>${total}</strong> commande${total > 1 ? 's' : ''}`;
+    renderPaginationControls('paginationControlsDesktop', currentPageDesktop, totalPages, (p) => { currentPageDesktop = p; applyPaginationDesktop(); });
+}
+
+function applyPaginationMobile() {
+    const cards = getAllMobileCards().filter(c => !c.dataset.hiddenByFilter);
+    const total = cards.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPageMobile > totalPages) currentPageMobile = totalPages;
+    const start = (currentPageMobile - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    cards.forEach((c, i) => { c.style.display = (i >= start && i < end) ? '' : 'none'; });
+    const from = total === 0 ? 0 : start + 1;
+    const to = Math.min(end, total);
+    document.getElementById('paginationInfoMobile').innerHTML = `<strong>${from}–${to}</strong> sur <strong>${total}</strong>`;
+    renderPaginationControls('paginationControlsMobile', currentPageMobile, totalPages, (p) => { currentPageMobile = p; applyPaginationMobile(); });
+}
+
+function renderPaginationControls(containerId, current, total, onClick) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const prev = document.createElement('button');
+    prev.className = 'pag-arrow';
+    prev.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
+    prev.disabled = current <= 1;
+    prev.onclick = () => { if (current > 1) onClick(current - 1); };
+    container.appendChild(prev);
+
+    const pages = getPagesToShow(current, total);
+    pages.forEach(p => {
+        if (p === '...') {
+            const dots = document.createElement('span');
+            dots.style.cssText = 'padding:0 4px;color:#1500ff;font-size:13px;display:flex;align-items:center';
+            dots.textContent = '…';
+            container.appendChild(dots);
+        } else {
+            const btn = document.createElement('button');
+            btn.className = 'pag-btn' + (p === current ? ' active' : '');
+            btn.textContent = p;
+            btn.onclick = () => onClick(p);
+            container.appendChild(btn);
+        }
+    });
+
+    const next = document.createElement('button');
+    next.className = 'pag-arrow';
+    next.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+    next.disabled = current >= total;
+    next.onclick = () => { if (current < total) onClick(current + 1); };
+    container.appendChild(next);
+}
+
+function getPagesToShow(current, total) {
+    if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+    const pages = [];
+    if (current <= 4) { for (let i = 1; i <= 5; i++) pages.push(i); pages.push('...'); pages.push(total); }
+    else if (current >= total - 3) { pages.push(1); pages.push('...'); for (let i = total - 4; i <= total; i++) pages.push(i); }
+    else { pages.push(1); pages.push('...'); pages.push(current - 1); pages.push(current); pages.push(current + 1); pages.push('...'); pages.push(total); }
+    return pages;
+}
+
+function toggleAccordion(header) {
+    const accordion = header.closest('.mob-accordion');
+    const isOpen = accordion.classList.contains('open');
+    document.querySelectorAll('.mob-accordion.open').forEach(a => a.classList.remove('open'));
+    if (!isOpen) accordion.classList.add('open');
+}
+
+function toggleDrop(id) {
+    const menu = document.getElementById(id);
+    const isOpen = menu.classList.contains('show');
+    document.querySelectorAll('.f-drop-menu, .dots-menu').forEach(m => m.classList.remove('show'));
+    if (!isOpen) menu.classList.add('show');
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.f-dropdown') && !e.target.closest('.menu-cell')) {
+        document.querySelectorAll('.f-drop-menu, .dots-menu').forEach(m => m.classList.remove('show'));
+    }
+});
+
+function openMobileModal() {
+    document.getElementById('mobModalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeMobileModal() {
+    document.getElementById('mobModalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+function setMobilePill(el) {
+    document.querySelectorAll('.mf-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function setFilter(value, el) {
+    document.querySelectorAll('.f-drop-menu').forEach(m => m.classList.remove('show'));
+    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+    if (el && el.closest('.f-btn')) el.closest('.f-btn').classList.add('active');
+    if (el && el.classList.contains('f-btn')) el.classList.add('active');
+
+    getAllDesktopRows().forEach(r => { r.dataset.hiddenByFilter = ''; });
+    currentPageDesktop = 1;
+    applyPaginationDesktop();
+}
+
+function filterMobile(filter, btn) {
+    document.querySelectorAll('.mob-pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    getAllMobileCards().forEach(card => {
+        const agentStatut = (card.dataset.agentStatut || '').toLowerCase();
+        let show = true;
+        if (filter === 'brouillon') show = agentStatut === 'brouillon';
+        if (filter === 'envoyé') show = agentStatut === 'envoyé';
+        card.dataset.hiddenByFilter = show ? '' : '1';
+        card.style.display = show ? '' : 'none';
+    });
+
+    currentPageMobile = 1;
+    applyPaginationMobile();
+}
+
+function toggleMenu(btn) {
+    document.querySelectorAll('.dots-menu').forEach(m => { if (m !== btn.nextElementSibling) m.classList.remove('show'); });
+    const menu = btn.nextElementSibling;
+    const rect = btn.getBoundingClientRect();
+    menu.style.top = (rect.bottom + 6) + 'px';
+    menu.style.right = (window.innerWidth - rect.right) + 'px';
+    menu.classList.toggle('show');
+}
+
+function sendOrder(btn, id) {
+    if (!confirm('Envoyer la commande #CMD' + id + ' ?')) return;
+    const cmd = commandesData.find(c => c.id === id);
+    if (cmd) cmd.agentStatut = 'Envoyé';
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Envoyée';
+    btn.style.background = '#eeeeff';
+    btn.style.color = '#1500ff';
+    renderMobileList();
+    renderDesktopTable();
+}
+
+function openReceipt(id) {
+    document.body.style.overflow = 'hidden';
+    const el = document.getElementById('receipt-' + id);
+    if (el) el.classList.add('open');
+}
+function closeReceipt(id) {
+    document.body.style.overflow = '';
+    const el = document.getElementById('receipt-' + id);
+    if (el) el.classList.remove('open');
+}
+function closeReceiptOutside(e, id) { if (e.target === e.currentTarget) closeReceipt(id); }
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.receipt-overlay.open').forEach(el => el.classList.remove('open'));
+        document.body.style.overflow = '';
+    }
+});
+
+function editOrder(id) {
+    closeReceipt(id);
+    document.querySelectorAll('.dots-menu').forEach(m => m.classList.remove('show'));
+}
+
+function deleteOrder(id) {
+    if (confirm('Supprimer la commande #CMD' + id + ' ?')) {
+        const idx = commandesData.findIndex(c => c.id === id);
+        if (idx > -1) commandesData.splice(idx, 1);
+        renderDesktopTable();
+        renderMobileList();
+    }
+}
+
+renderDesktopTable();
+renderMobileList();
+
+(function(){
+    const saved = localStorage.getItem('emcie_theme') || 'light';
+    if(saved === 'dark'){
+        document.body.classList.add('dark-mode');
+    } else if(saved === 'auto'){
+        if(window.matchMedia('(prefers-color-scheme: dark)').matches){
+            document.body.classList.add('dark-mode');
+        }
+    }
+})();
+</script>
+</body>
+</html>
